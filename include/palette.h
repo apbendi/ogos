@@ -6,7 +6,7 @@
 /**
  * The palette: the standard VGA palette, except that entries 248 to 254, which are black there, are the brand's core
  * colors (COLOR_DESKTOP_BLUE and the rest, in colors.h). Each entry's red, green and blue, from 0 to 63, as the VGA DAC takes them. Every color in
- * RetrOS, drawn or stored, is an index into it. The kernel loads it at boot (vga_load_palette), and the host tools that
+ * OgOs, drawn or stored, is an index into it. The kernel loads it at boot (vga_load_palette), and the host tools that
  * read and write images use it too, so lib/palette.c compiles on the host as well
  */
 extern const uint8_t vga_palette[256][3];

@@ -1,7 +1,7 @@
 /**
  * @file Thread.hpp
  * @author Joe Bayer (joexbayer)
- * @brief RetrOS thread library
+ * @brief OgOs thread library
  * @version 0.1
  * @date 2024-01-10
  * 

@@ -1,5 +1,5 @@
-#ifndef __RETROS_KERNEL_H__
-#define __RETROS_KERNEL_H__
+#ifndef __OGOS_KERNEL_H__
+#define __OGOS_KERNEL_H__
 
 #include <kutils.h>
 #include <scheduler.h>
@@ -57,4 +57,4 @@ extern struct kernel_services* $services;
 struct kernel_context* kernel_get_context();
 
 
-#endif /* !__RETROS_KERNEL_H__ */
+#endif /* !__OGOS_KERNEL_H__ */

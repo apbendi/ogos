@@ -33,7 +33,7 @@ struct fatfs_open {
 };
 
 /**
- * RetrOS's error code for a FatFs result. FatFs says FR_DENIED both when a directory or the disk is full and when
+ * OgOs's error code for a FatFs result. FatFs says FR_DENIED both when a directory or the disk is full and when
  * a directory to remove isn't empty, so rmdir checks for the second itself.
  */
 static int __fatfs_error(FRESULT res)

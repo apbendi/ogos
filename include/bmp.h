@@ -2,7 +2,7 @@
 #define BMP_H
 
 /**
- * Reading RetrOS's image files: 8-bit, uncompressed BMPs (#177). lib/bmp.c is built into the kernel and libgraphic, and
+ * Reading OgOs's image files: 8-bit, uncompressed BMPs (#177). lib/bmp.c is built into the kernel and libgraphic, and
  * bmptool compiles it on the host. It never reads outside the data it's given, since the kernel runs it on files from
  * the disk.
  *
@@ -33,7 +33,7 @@ struct bmp_info {
 };
 
 /**
- * Checks that data, size bytes, is an image file RetrOS can read: an 8-bit, uncompressed BMP, each side 1 to
+ * Checks that data, size bytes, is an image file OgOs can read: an 8-bit, uncompressed BMP, each side 1 to
  * BMP_MAX_SIDE. Works out how its colors map to the palette.
  * @return 0, or -ERROR_BAD_IMAGE
  */

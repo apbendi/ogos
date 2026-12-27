@@ -6,7 +6,7 @@
 
 /**
  * @brief Base class for all applications
- * @details This class is the base class for all applications in the RetrOS
+ * @details This class is the base class for all applications in OgOs
  * operating system. It provides a common interface for all applications to
  * implement.
  */

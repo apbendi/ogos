@@ -1786,7 +1786,7 @@ int terminal_write(const char* data, int size)
 /**
  * Reads a line typed at the calling program's terminal: the system call behind its standard input.
  * @return the line's length, ending in '\n' unless size was too small; 0 at end of input; or a negative error code.
- * End of input is Ctrl+D on an empty line, Ctrl+C, which throws the line away, since RetrOS has no signals, and the
+ * End of input is Ctrl+D on an empty line, Ctrl+C, which throws the line away, since OgOs has no signals, and the
  * window closing. A program its shell isn't waiting for, like one started with exec -d, always gets it: the shell
  * is taking the keys.
  */

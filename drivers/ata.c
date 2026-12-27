@@ -304,7 +304,7 @@ void ata_ide_init(struct pci_device* dev)
 
 	/**
 	 * The disk is the first ATA disk found, on the primary channel's master, then the secondary's: a SATA controller
-	 * in IDE mode puts a drive on each channel's master, and RetrOS has one disk device. Slaves aren't looked for.
+	 * in IDE mode puts a drive on each channel's master, and OgOs has one disk device. Slaves aren't looked for.
 	 */
 	/**
 	 * The programming interface says which channels are in native mode, at ports the BIOS assigned (bits 0 and 2, for

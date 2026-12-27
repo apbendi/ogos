@@ -1,9 +1,9 @@
 /**
  * @file fatfs_port.c
- * @brief The functions FatFs (fs/fatfs) calls into RetrOS: sector I/O on the attached disk, the time for file
+ * @brief The functions FatFs (fs/fatfs) calls into OgOs: sector I/O on the attached disk, the time for file
  * dates, memory for long file names, and the locks that let several threads use the file system at once.
  *
- * FatFs ships samples of these as diskio.c and ffsystem.c. RetrOS has one disk, so the drive number is always 0.
+ * FatFs ships samples of these as diskio.c and ffsystem.c. OgOs has one disk, so the drive number is always 0.
  */
 #include <diskdev.h>
 #include <rtc.h>

@@ -1,6 +1,6 @@
 # FatFs
 
-[FatFs](https://elm-chan.org/fsw/ff/) by ChaN is the FAT file system code RetrOS-32 uses.
+[FatFs](https://elm-chan.org/fsw/ff/) by ChaN is the FAT file system code OgOs uses.
 
 - **Version:** R0.16 (22 July 2025), with the author's patch-1 (13 September 2025) and patch-2 (10 July 2026) applied to `ff.c`, from the [patches page](https://elm-chan.org/fsw/ff/patches.html). Patch-2 fixes CVE-2026-6682: a boot sector with a broken FAT size could wreck the files or crash the system.
 - **License:** the FatFs license in `LICENSE.txt`. It's BSD-style, with one condition: keep the copyright notice in the source.
@@ -11,11 +11,11 @@
 |---|---|
 | `ff.c` | Upstream, with patch-1 and patch-2 |
 | `ff.h`, `diskio.h`, `ffunicode.c`, `LICENSE.txt` | Upstream, unchanged |
-| `ffconf.h` | Upstream's settings file, with RetrOS's settings below |
-| `string.h` | RetrOS's: maps `ff.c`'s `<string.h>` to the kernel's `libc.h` |
+| `ffconf.h` | Upstream's settings file, with OgOs's settings below |
+| `string.h` | OgOs's: maps `ff.c`'s `<string.h>` to the kernel's `libc.h` |
 | `README.md` | This file |
 
-Line endings are converted from upstream's CRLF to LF. Upstream's sample `diskio.c` and `ffsystem.c` aren't included: RetrOS provides the disk, clock, memory and lock functions FatFs calls.
+Line endings are converted from upstream's CRLF to LF. Upstream's sample `diskio.c` and `ffsystem.c` aren't included: OgOs provides the disk, clock, memory and lock functions FatFs calls.
 
 ## Settings
 

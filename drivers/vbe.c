@@ -277,8 +277,8 @@ static const char* vbe_memory_models[] = {
 
 /**
  * Lists the video BIOS's modes, as the bootloader recorded them before its menu: each mode's number, size, bits
- * per pixel, memory model and bytes per row, and whether it has a linear framebuffer, which RetrOS draws into.
- * RetrOS uses 8-bit packed modes. With a number, only modes with that many bits per pixel: vbemodes 8. The mode in
+ * per pixel, memory model and bytes per row, and whether it has a linear framebuffer, which OgOs draws into.
+ * OgOs uses 8-bit packed modes. With a number, only modes with that many bits per pixel: vbemodes 8. The mode in
  * use is marked with *.
  */
 void vbemodes(int argc, char** argv)
