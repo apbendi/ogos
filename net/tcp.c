@@ -7,6 +7,7 @@
  * 
  * @see https://ietf.org/rfc/rfc793.txt
  * @copyright Copyright (c) 2023
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 

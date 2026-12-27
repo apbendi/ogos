@@ -6,6 +6,7 @@
  * @date 2024-01-10
  *
  * @copyright Copyright (c) 2024
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  *
  * The image is a FAT16 volume with no partition table, made by mkfs.fat, with the bootloader and the kernel in its
  * reserved sectors: the bootloader in sectors 0 to 3, around the boot sector's FAT fields, and the kernel from

@@ -6,6 +6,7 @@
  * @date 2022-11-15
  * @see https://github.com/torvalds/linux/blob/16f73eb02d7e1765ccab3d2018e0bd98eb93d973/include/linux/list.h
  * @copyright Copyright (c) 2022
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 #include <list.h>

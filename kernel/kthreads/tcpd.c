@@ -6,6 +6,7 @@
  * @date 2023-04-01
  *
  * @copyright Copyright (c) 2022
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  *
  */
 #include <terminal.h>

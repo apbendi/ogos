@@ -8,6 +8,7 @@
  * Partly taken from my other project c-web-modules
  *
  * @copyright Copyright (c) 2025 
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  */
 
 

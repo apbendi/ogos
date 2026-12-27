@@ -11,6 +11,7 @@
  * @see https://wiki.osdev.org/Symmetric_Multiprocessing
  * @see http://datasheets.chipdb.org/Intel/x86/Intel%20Architecture/24201606.PDF
  * @copyright Copyright (c) 2023
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 

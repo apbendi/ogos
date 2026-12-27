@@ -6,6 +6,7 @@
  * @date 2022-12-19
  * @see https://wiki.osdev.org/PS/2_Mouse
  * @copyright Copyright (c) 2022
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 

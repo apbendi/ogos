@@ -9,6 +9,7 @@
  * Take in argc and argv, and can be run in parallel.
  * 
  * @copyright Copyright (c) 2023
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  */
 
 #include <kutils.h>

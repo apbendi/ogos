@@ -6,6 +6,7 @@
  * @date 2022-08-07
  * @see https://wiki.osdev.org/Serial_Ports
  * @copyright Copyright (c) 2022
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 

@@ -6,6 +6,7 @@
  * @date 2023-01-06
  * 
  * @copyright Copyright (c) 2023
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 #include <gfx/gfxlib.h>

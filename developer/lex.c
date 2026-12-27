@@ -7,6 +7,7 @@
  * @see https://github.com/rswier/c4
  * @see https://github.com/lotabout/write-a-C-interpreter
  * @copyright Copyright (c) 2023
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 

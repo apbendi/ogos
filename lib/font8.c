@@ -7,6 +7,7 @@
  * @see https://github.com/dhepper/font8x8
  * 
  * @copyright Copyright (c) 2024
+ * @copyright Copyright (c) 2026 Ben DiFrancesco
  * 
  */
 
