@@ -1,11 +1,11 @@
 ---
 name: file-issue
-description: Use when asked to file, write up or update a GitHub issue for a RetrOS-32 bug or follow-up, so a future agent can pick it up and implement it without the original conversation.
+description: Use when asked to file, write up or update a GitHub issue for an OgOs bug or follow-up, so a future agent can pick it up and implement it without the original conversation.
 ---
 
-# Filing a RetrOS-32 issue
+# Filing an OgOs issue
 
-Issues go on the fork, with `--repo apbendi/RetrOS-32`. Write each one so that an agent with no other context can understand the problem, find the code, implement the fix and verify it. Be concise, but leave nothing out that's needed.
+Issues go on the fork, with `--repo apbendi/ogos`. Write each one so that an agent with no other context can understand the problem, find the code, implement the fix and verify it. Be concise, but leave nothing out that's needed.
 
 ## Body outline
 
@@ -17,7 +17,7 @@ What goes wrong, in a sentence or a few bullets. The user-visible symptom first,
 Line links point at `<short sha>`.
 
 ## Where
-- [`function`](https://github.com/apbendi/RetrOS-32/blob/<full sha>/path/file.c#L10-L20): what it does wrong.
+- [`function`](https://github.com/apbendi/ogos/blob/<full sha>/path/file.c#L10-L20): what it does wrong.
   - Sub-bullets for the details that matter (types, order of operations, who calls it).
 
 ## Repro steps            (when known; numbered, with the expected bad result)
@@ -46,7 +46,7 @@ Add a short log excerpt in a code block when it's the evidence. Keep the full lo
 ## Creating it
 
 ```
-gh issue create --repo apbendi/RetrOS-32 --label bug --title "<symptom-first title>" --body-file <file>
+gh issue create --repo apbendi/ogos --label bug --title "<symptom-first title>" --body-file <file>
 ```
 
 - **Titles** describe the problem, not the fix, e.g. "Resizing a window leaves its new buffer uninitialized".
@@ -54,7 +54,7 @@ gh issue create --repo apbendi/RetrOS-32 --label bug --title "<symptom-first tit
 - **When several issues reference each other:**
   1. Create them all with a placeholder body, which assigns their numbers.
   2. Replace placeholders like `#LINE_ISSUE` in the bodies with the real numbers.
-  3. Run `gh issue edit <n> --repo apbendi/RetrOS-32 --body-file <file>` for each.
+  3. Run `gh issue edit <n> --repo apbendi/ogos --body-file <file>` for each.
   4. `grep -c "_ISSUE"` to confirm no placeholder is left.
 
 ## Updating and closing

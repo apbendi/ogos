@@ -1,9 +1,9 @@
 ---
 name: debug-kernel-panic
-description: Use when someone shares a RetrOS-32 serial log or screen showing a kernel panic, exception, page fault, "Out of memory!", assert, or a thread crash, and wants to know why it happened.
+description: Use when someone shares an OgOs serial log or screen showing a kernel panic, exception, page fault, "Out of memory!", assert, or a thread crash, and wants to know why it happened.
 ---
 
-# Debugging a RetrOS-32 kernel panic
+# Debugging an OgOs kernel panic
 
 Work from the serial log. Don't boot QEMU yourself unless asked; ask for the full log instead. When you may boot it, the `run-in-qemu` skill can reproduce a crash without a display and stop in the kernel with lldb. See `AGENTS.md` ("Debugging crashes") for background.
 

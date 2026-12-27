@@ -1,12 +1,12 @@
 ---
 name: test-filesystem
-description: Use when changing RetrOS-32's file system code (fs/: fs.c and the FatFs layer) or investigating a file system bug, to check RetrOS against mtools and fsck.fat on disk images, without booting.
+description: Use when changing OgOs's file system code (fs/: fs.c and the FatFs layer) or investigating a file system bug, to check OgOs against mtools and fsck.fat on disk images, without booting.
 ---
 
 # Testing the file system against mtools and fsck.fat
 
-`tests/fs/` runs RetrOS's own file system code on disk image files and compares what it does with mtools, the standard FAT tools, and `fsck.fat`. AGENTS.md's "File system" section describes the code.
-- **It tests what ships:** `fstool` links `bin/fs.o` (the file layer) and `bin/fatfs.o` (FatFs and RetrOS's code around it), the objects the kernel links. `tests/fs/host.c` stands in for the kernel functions they call.
+`tests/fs/` runs OgOs's own file system code on disk image files and compares what it does with mtools, the standard FAT tools, and `fsck.fat`. AGENTS.md's "File system" section describes the code.
+- **It tests what ships:** `fstool` links `bin/fs.o` (the file layer) and `bin/fatfs.o` (FatFs and OgOs's code around it), the objects the kernel links. `tests/fs/host.c` stands in for the kernel functions they call.
 - **It runs in the Docker builder,** which has mtools, `fsck.fat`, `mkfs.fat` and `gcc -m32`.
 - **A full run takes about 30 seconds.** It needs no QEMU and no OK from the human.
 
@@ -25,20 +25,20 @@ docker compose run --rm --entrypoint tests/fs/run.sh builder -v           # with
 ## Reading the results
 
 Each case starts two copies of one image:
-- **R,** which RetrOS's code changes through `fstool`;
+- **R,** which OgOs's code changes through `fstool`;
 - **M,** which mtools changes the same way.
 
 Each line of output is a case's name, then `pass`, or `fail:` and the checks that failed:
 
 | Check | Fails when |
 |---|---|
-| `fsck` | `fsck.fat` finds problems in R that weren't there before RetrOS changed it |
+| `fsck` | `fsck.fat` finds problems in R that weren't there before OgOs changed it |
 | `same` | mtools reads R and M differently: a path, a size or a file's content |
-| `reads` | RetrOS reads R differently from how mtools reads M |
-| `tool` | RetrOS's code read or wrote outside the disk, or wrote past the end of a kernel allocation, or an operation that worked left sectors written after the last flush, which a real drive could still hold in its cache (#219) |
-| `lock` | RetrOS released a lock it didn't hold. It's kept apart because the old FAT16 code did it for every new cluster (#38) |
-| `op` | a RetrOS operation failed, or succeeded when it should have failed |
-| `mount` | RetrOS didn't mount the image |
+| `reads` | OgOs reads R differently from how mtools reads M |
+| `tool` | OgOs's code read or wrote outside the disk, or wrote past the end of a kernel allocation, or an operation that worked left sectors written after the last flush, which a real drive could still hold in its cache (#219) |
+| `lock` | OgOs released a lock it didn't hold. It's kept apart because the old FAT16 code did it for every new cluster (#38) |
+| `op` | an OgOs operation failed, or succeeded when it should have failed |
+| `mount` | OgOs didn't mount the image |
 | `path`, `names`, `entry`, `flush`, `setup`, `ref` | case-specific checks. `ref` means mtools itself failed, which is a harness problem |
 
 - **Changed results:** `<- was ...` marks a result that differs from `tests/fs/expected.txt`, and the run exits non-zero. `-v` isn't needed to see why: changed results always print their details.
@@ -71,7 +71,7 @@ write_grow() {
     put /A.TXT 3000
     check                      # fsck, same and reads
 }
-add write.grow "RetrOS replaces a file with a longer one" write_grow
+add write.grow "OgOs replaces a file with a longer one" write_grow
 ```
 
 - **Base images** (`base_image` in `run.sh`):
@@ -79,21 +79,21 @@ add write.grow "RetrOS replaces a file with a longer one" write_grow
   | Name | What it is |
   |---|---|
   | `real` | `ogos-debug.img` |
-  | `fresh` | 32 MB, formatted by RetrOS |
-  | `small` | 3 MB, formatted by RetrOS |
-  | `virtual` | 1 MB, formatted by RetrOS, like `login`'s virtual disk |
+  | `fresh` | 32 MB, formatted by OgOs |
+  | `small` | 3 MB, formatted by OgOs |
+  | `virtual` | 1 MB, formatted by OgOs, like `login`'s virtual disk |
   | `standard` | `mkfs.fat` defaults |
   | `standard-oem` | `mkfs.fat` defaults, with RetrOS's name in the boot sector, which the old FAT16 code needed |
   | `root16` | `mkfs.fat` with room for 16 entries in the root directory |
   | `partitioned` | an MBR partition table, with one FAT16 partition from 1 MB |
 
-- **Setting both up before RetrOS acts:** `seed MTOOLS-COMMAND ARGS`, e.g. `seed mmd ::/SUB`. Then call `ready`, which records fsck's starting findings.
+- **Setting both up before OgOs acts:** `seed MTOOLS-COMMAND ARGS`, e.g. `seed mmd ::/SUB`. Then call `ready`, which records fsck's starting findings.
 - **Making the same change to both:**
   - `put PATH N`, `put_chunks PATH N CHUNK`, `put_at PATH OFFSET N`, `append PATH N`, `create PATH`;
   - for anything else, `rfs ARGS` on R and `ref MTOOLS-COMMAND ARGS` on M.
   - **Long names:** mtools writes 8.3 names only, unless the command sets `MTOOLS_NO_VFAT=0` (see below).
   - **Relative paths:** `FSTOOL_CWD=/SUB rfs write a.txt` runs fstool with `/SUB` as its current directory.
-- **An operation RetrOS should refuse:** `refused ARGS`.
+- **An operation OgOs should refuse:** `refused ARGS`.
 - **Checking:** `check` runs `check_fsck`, `check_same` and `check_reads`. Call them one by one when a case needs only some.
 - **Test data:** `data N TAG` makes an N-byte file that never repeats, so a misplaced piece shows.
 - **Naming:** name a case by area (`format`, `read`, `write`, `limits`, `ops`), and put the issue number in its description when there is one.
@@ -122,8 +122,8 @@ fsck.fat -n /tmp/d.img
 
 - **`run.sh` sets `MTOOLS_SKIP_CHECK=1`.** The old FAT16 code wrote 0 heads and sectors per track, which mtools refuses without it. FatFs's and `mkfs.fat`'s images don't need it, but a damaged one might.
 - **Long names:**
-  - `MTOOLS_NO_VFAT=1` stops mtools *writing* long names, but `mdir` still *lists* them, at the end of an entry's line. `run.sh` takes the long name from there, or the 8.3 name from `mdir`'s first 12 columns when there's none, to match what RetrOS's `readdir` gives.
-  - A case that needs mtools to write a long name, to match one RetrOS writes, sets `MTOOLS_NO_VFAT=0` for that command, e.g. `MTOOLS_NO_VFAT=0 ref mcopy -o "$file" "::/My Projects/Long File Name.txt"`.
+  - `MTOOLS_NO_VFAT=1` stops mtools *writing* long names, but `mdir` still *lists* them, at the end of an entry's line. `run.sh` takes the long name from there, or the 8.3 name from `mdir`'s first 12 columns when there's none, to match what OgOs's `readdir` gives.
+  - A case that needs mtools to write a long name, to match one OgOs writes, sets `MTOOLS_NO_VFAT=0` for that command, e.g. `MTOOLS_NO_VFAT=0 ref mcopy -o "$file" "::/My Projects/Long File Name.txt"`.
   - In mtools 4.0.32, `mshortname` drops the dot before a one-letter extension (`add.c` gives `ADDC`), so it can't supply 8.3 names.
 - **The harness compares `fsck.fat`'s findings before and after a case, never its exit status.** The old FAT16 code's images always had findings (#101), and a case can start from a damaged image.
 - **`fsck.fat` gives up early on some damage,** such as a FAT too small for the volume's clusters (#99). There, finding nothing new proves little, so a case like `limits.full-disk` checks `tool` too.

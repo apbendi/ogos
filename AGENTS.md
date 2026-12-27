@@ -1,16 +1,18 @@
-# Notes for agents working on RetrOS-32
+# Notes for agents working on OgOs
 
-RetrOS-32 is a 32-bit x86 hobby OS: kernel, window server, drivers, networking, a FAT file system on FatFs, C/C++ userspace apps, and TinyCC, a C compiler that runs on RetrOS, with a standard C library built from musl. This file covers how to build, run, check and debug it, and the parts of the codebase that have been easy to get wrong.
+OgOs is a 32-bit x86 OS: kernel, window server, drivers, networking, a FAT file system on FatFs, C/C++ userspace apps, and TinyCC, a C compiler that runs on OgOs, with a standard C library built from musl. This file covers how to build, run, check and debug it, and the parts of the codebase that have been easy to get wrong.
 
-This repo is a fork, `apbendi/RetrOS-32`, of `joexbayer/RetrOS-32`. Work happens on the `development` branch, and issues are tracked on the fork (`gh issue list --repo apbendi/RetrOS-32`).
+This repo is a fork, `apbendi/ogos`, of `joexbayer/RetrOS-32`. Work happens on the `development` branch, and issues are tracked on the fork (`gh issue list --repo apbendi/ogos`).
+
+OgOs was called RetrOS-32 before. Upstream still uses that name, and so do older issues and commits, `legacy/`, `versions/`, the old release images in the root, and some code comments. In text, write OgOs; in paths, file names and identifiers, `ogos`. `brand/GUIDE.md` has the rest of the identity.
 
 `.claude/skills/` has step-by-step procedures for recurring tasks:
 - `debug-kernel-panic`: working out a crash from the serial log.
 - `check-change`: checking a change without booting. Its `check.sh` runs the clang check described below.
 - `file-issue`: this fork's issue format and the `gh` steps.
-- `run-in-qemu`: booting RetrOS-32 in QEMU without a display and driving it, once the human says you may: shell commands, clicks, screenshots, the serial log and lldb. Its `qctl.py` does the work.
+- `run-in-qemu`: booting OgOs in QEMU without a display and driving it, once the human says you may: shell commands, clicks, screenshots, the serial log and lldb. Its `qctl.py` does the work.
 - `test-filesystem`: checking the file system code against mtools and `fsck.fat` on disk images, without booting.
-- `test-c`: running C programs on RetrOS in QEMU and comparing their output with the same programs on Linux, for the C library, TinyCC and the kernel under them. It runs TinyCC's own test suite too.
+- `test-c`: running C programs on OgOs in QEMU and comparing their output with the same programs on Linux, for the C library, TinyCC and the kernel under them. It runs TinyCC's own test suite too.
 
 ## Layout
 
@@ -27,12 +29,12 @@ This repo is a fork, `apbendi/RetrOS-32`, of `joexbayer/RetrOS-32`. Work happens
 | `rootfs/` | Files copied into the disk image. `rootfs/sysutil/startup.sh` is run at boot. `rootfs/bin/` (installed apps), `rootfs/usr/` (the C library), `rootfs/lib/tcc/` (TinyCC's headers and runtime) and `rootfs/sysutil/symbols.map` are generated |
 | `tests/` | `tests/fs/`: the file system harness (the `test-filesystem` skill). `tests/c/`: the C harness (the `test-c` skill). `tests/editor/`: the Editor's host tests, trace and benchmark. `tests/images/`: the BMP reader's. The rest is host-side tests (`make test`), not exercised recently; the CI workflow has them commented out |
 | `apps/tcc` | TinyCC (TCC), the C compiler, installed as `/bin/tcc.o`. `tinycc/` is upstream's whole tree, with a few patches; `README.md` lists them. See "C programs" below |
-| `libc/` | The standard C library for C programs: `musl/`, a whole musl release, built in part, with RetrOS's own startup, system calls and `malloc` in `src/`. See "C programs" below |
+| `libc/` | The standard C library for C programs: `musl/`, a whole musl release, built in part, with OgOs's own startup, system calls and `malloc` in `src/`. See "C programs" below |
 
 ## Architecture
 
 - **Kernel threads do most of the work.** The window server (`wind`), networking (`netd`, `dhcpd`, `tcpd`), the work queue (`workd`) and the windowed tools in `kernel/kthreads/` are all kernel threads. They run in ring 0 in the kernel's address space, allocate from the kernel heap and call kernel functions directly. The tools draw with `w->draw->*`.
-  - **Idling** (#197): the threads that run all the time wait when they have nothing to do, so the CPU halts while RetrOS is idle. In QEMU, an idle desktop takes about 4% of a host core.
+  - **Idling** (#197): the threads that run all the time wait when they have nothing to do, so the CPU halts while OgOs is idle. In QEMU, an idle desktop takes about 4% of a host core.
     - `workd` blocks while its queue is empty. `work_queue_add` wakes it, including when the scheduler hands it a thread to clean up.
     - `netd` waits for packets to send or receive, and `wind` for something to draw, each for up to 10 ms (see "Where data comes in" and "Between frames").
     - **`pcb_await`,** the shell waiting for a program, blocks until the thread is a zombie. `pcb_zombie`, which every exit and kill goes through, wakes the threads awaiting it.
@@ -48,7 +50,7 @@ This repo is a fork, `apbendi/RetrOS-32`, of `joexbayer/RetrOS-32`. Work happens
   - `kernel()` initializes each subsystem, starts `idled`, `workd`, `wind` and, if `default.cfg` enables it, `netd`, then starts the timer.
   - `wind` starts `login`, which runs `rootfs/sysutil/startup.sh`.
   - **The kernel image** is a flat binary loaded at `0x10000`, and `.bss` is the last part of it (`kernel/linker.ld`). The bootloader reads exactly the image's sectors, a count `tools/build.c` stores in the boot sector (#32), and `kcrt0` clears `.bss` before calling `kernel()`.
-  - **Video modes:** before its resolution menu, the bootloader lists the video BIOS's modes into a table at `0x9400`, below the kernel (`list_vbe_modes`; `struct vbe_mode_table` in `include/vbe.h`). The shell's `vbemodes` prints it: each mode's number, size, bits per pixel, memory model and bytes per row. `vbemodes 8` lists only 8-bit modes, the only ones RetrOS can use. The menu finds each resolution in that table, rather than asking for a fixed mode number, since each BIOS numbers its modes its own way: the first 8-bit, packed mode of that size with a linear framebuffer (`find_vbe_mode`). If there's none, or setting it fails, the menu says "Not available" and asks again.
+  - **Video modes:** before its resolution menu, the bootloader lists the video BIOS's modes into a table at `0x9400`, below the kernel (`list_vbe_modes`; `struct vbe_mode_table` in `include/vbe.h`). The shell's `vbemodes` prints it: each mode's number, size, bits per pixel, memory model and bytes per row. `vbemodes 8` lists only 8-bit modes, the only ones OgOs can use. The menu finds each resolution in that table, rather than asking for a fixed mode number, since each BIOS numbers its modes its own way: the first 8-bit, packed mode of that size with a linear framebuffer (`find_vbe_mode`). If there's none, or setting it fails, the menu says "Not available" and asks again.
   - **The screen's own resolution:** entry 4 (`set_native`) is the size the screen's EDID prefers, read through VBE function 4F15h before the menu (`read_screen_size`) and shown in it, as `4. 1366x768 (screen's own)`. It takes a mode of exactly that size, or else one up to 8 pixels narrower, since some BIOSes offer 1360×768 for a 1366-pixel panel. Without an EDID the entry says `not found`. In QEMU, the standard card's EDID reports 1280×800, which has no 8-bit mode, unless it's started with `-vga none -device VGA,edid=on,xres=1152,yres=864`.
   - **Room:** the bootloader is four sectors, and its code ends about 150 bytes before the boot signature at their end. The menu's rows are drawn by `print_row`, which pads each to the box's border, so they're stored without padding. The mode description the kernel gets, `vbe_info_structure`, comes after the code, and 4F01h writes 256 bytes there at run time, past the four sectors into free memory.
 - **Files register themselves.** The macros below add a constructor to the `.kctor_table` section, and `init_kctors()` runs them all at boot. There's no central list; grep for a macro to find everything it registers.
@@ -86,7 +88,7 @@ docker compose up
   - Objects track header dependencies (`-MMD -MP`), and the kernel always relinks.
   - `fs/` and `net/` have their own Makefiles. The top-level Makefile runs them on every build, through the phony targets `fs_objects` and `net_objects`, so their header tracking works too. A rule for a subdirectory's objects without a prerequisite like that only ever builds them once. That's how `list` crashed after #33 changed `struct terminal`: `fs/` still had the old layout compiled in.
   - The app static libraries (`apps/lib*.a`) are re-archived on every build, so every app relinks too. That matters when you change a struct shared between `lib/` and the kernel.
-  - You don't need `make clean`, except after changing compile flags, which make doesn't track: run `docker compose run --rm builder clean`, then `docker compose up`.
+  - You don't need `make clean`, except after changing compile flags, which make doesn't track: run `docker compose run --rm builder clean`, then `docker compose up`. The same goes for changing the folder the repo is mounted at, which the cross compiler has built in.
 - **Toolchain:** the host (macOS) has no i386 cross toolchain. Use the container for real builds, and clang for quick checks (below).
 - **A first build is slow:** the host is arm64 and the container `linux/amd64`, so gcc runs emulated, one file at a time. The C library alone is ~550 files and takes a few minutes. Once they're built, later builds skip them.
 - **`bin/build` and `bin/bmptool` must be the container's:** they're host tools (`HOST_CC`), and the repo is shared with the container, so a `make tools`, `make img` or `make create_fs` run on the Mac leaves macOS binaries there. The container's make sees they're newer than their sources, tries to run them, and fails with `Error 127`. `rm bin/build bin/bmptool`, then `docker compose up` again. To run a host tool on the Mac, build it somewhere else, as `tests/images/run.sh` does.
@@ -119,7 +121,7 @@ HOSTFWD_PORT=8081 make qemu    # if port 8080 is taken (the default forward to t
 86Box emulates real chipsets with their original BIOSes. QEMU's SeaBIOS covers for things those don't: three boot bugs that QEMU never showed were found this way (a722ed5). The README's "86Box" section has the VM's `86box.cfg` and how to install it.
 
 **Why the VM is set up as it is:**
-- **The board, an ASUS KN97 (440FX):** the disk driver attaches only to the IDE controllers in `registered_drivers` (`kernel/pci.c`): the PIIX3's, `8086:7010`, and Bay Trail's in IDE mode (see "Dell Inspiron 11 3147"). So the board needs a 430HX, 430VX or 440FX chipset, or RetrOS finds no disk.
+- **The board, an ASUS KN97 (440FX):** the disk driver attaches only to the IDE controllers in `registered_drivers` (`kernel/pci.c`): the PIIX3's, `8086:7010`, and Bay Trail's in IDE mode (see "Dell Inspiron 11 3147"). So the board needs a 430HX, 430VX or 440FX chipset, or OgOs finds no disk.
 - **The CPU, a Pentium II:** the build targets i686, Debian's default for `gcc -m32`, so the kernel uses `cmov`. A Pentium or Pentium MMX faults at the first `memset`, during the first log line. Running on one would take `-march=i586` throughout, the C library and TinyCC included.
 - **The disk's geometry, 63 sectors × 16 heads × 66 cylinders:** with 32 sectors per track, the KN97's BIOS lost the cylinder number in int 13h AH=42h reads. Every read starting at sector 512 or later returned the data 512 sectors earlier, so the kernel's `.data` arrived wrong and it jumped to a garbage address. With 63 sectors, cylinder 0 holds 1,008 sectors, and the kernel loads entirely from it: sectors 4 to 835 at a722ed5. Whether the BIOS gets later cylinders right with 63 sectors is untested, so this may come back once the kernel passes sector 1,007, about 500 KB.
 - **The graphics card, a Matrox Millennium II:**
@@ -137,19 +139,19 @@ HOSTFWD_PORT=8081 make qemu    # if port 8080 is taken (the default forward to t
 
 ## Dell Inspiron 11 3147
 
-A 2015 laptop RetrOS runs on: a Celeron N2840 (Bay Trail-M), 4 GB of RAM, an 11.6" 1366×768 panel, and a 500 GB SATA hard drive. It found bugs that QEMU and 86Box never showed (#216, #217).
+A 2015 laptop OgOs runs on: a Celeron N2840 (Bay Trail-M), 4 GB of RAM, an 11.6" 1366×768 panel, and a 500 GB SATA hard drive. It found bugs that QEMU and 86Box never showed (#216, #217).
 
 **BIOS settings** (F2 at power-on for setup, F12 for the boot menu):
-- **Boot List Option: Legacy.** RetrOS boots through the BIOS. Windows, installed in UEFI mode, needs UEFI.
-- **SATA Operation: ATA.** This puts the SATA controller in IDE mode, `8086:0f21`, class `01.01.8a`: both channels at the legacy ports, which the IDE driver uses (#216). With the default, AHCI (`0f22` or `0f23`), RetrOS has no driver and finds no disk. Windows was installed in AHCI mode and won't boot in ATA mode, so switch both settings back for it.
+- **Boot List Option: Legacy.** OgOs boots through the BIOS. Windows, installed in UEFI mode, needs UEFI.
+- **SATA Operation: ATA.** This puts the SATA controller in IDE mode, `8086:0f21`, class `01.01.8a`: both channels at the legacy ports, which the IDE driver uses (#216). With the default, AHCI (`0f22` or `0f23`), OgOs has no driver and finds no disk. Windows was installed in AHCI mode and won't boot in ATA mode, so switch both settings back for it.
 
 **How it behaves:**
 - **Booting from a USB card:** write the image to the card with `dd`, and pick it from F12's legacy entries. The BIOS loads the kernel from the card, but the kernel can't read it, having no USB driver.
-  - **With nothing the driver finds,** RetrOS offers a virtual disk, as on any machine without one.
-  - **With a drive it finds but can't mount,** like the internal drive while it holds Windows, RetrOS runs with no file system and offers no virtual disk. FatFs looks only for a FAT volume at sector 0 or in an MBR's partitions (`FF_LBA64` is 0), so it never finds Windows' EFI partition through the GPT, and it writes nothing to the drive.
-- **Installing on the internal drive,** which RetrOS boots from and reads its files from: `tools/install-drive/` builds a USB drive that boots SystemRescue, a Linux system, from a FAT32 partition, with a script that writes the RetrOS image onto the internal drive. A new build goes onto the drive as a file. Its `README.md` has the steps, and `test.py` there checks a drive in QEMU.
+  - **With nothing the driver finds,** OgOs offers a virtual disk, as on any machine without one.
+  - **With a drive it finds but can't mount,** like the internal drive while it holds Windows, OgOs runs with no file system and offers no virtual disk. FatFs looks only for a FAT volume at sector 0 or in an MBR's partitions (`FF_LBA64` is 0), so it never finds Windows' EFI partition through the GPT, and it writes nothing to the drive.
+- **Installing on the internal drive,** which OgOs boots from and reads its files from: `tools/install-drive/` builds a USB drive that boots SystemRescue, a Linux system, from a FAT32 partition, with a script that writes the OgOs image onto the internal drive. A new build goes onto the drive as a file. Its `README.md` has the steps, and `test.py` there checks a drive in QEMU.
 - **The screen:** entry 4 in the boot menu, `4. 1366x768 (screen's own)`, from the panel's EDID (#217). Intel pads rows to 64 bytes: 1366×768's are 1408 bytes, and 800×600's 832.
-- **Input:** the keyboard and touchpad work with RetrOS's PS/2 drivers.
+- **Input:** the keyboard and touchpad work with OgOs's PS/2 drivers.
 - **No serial port:** `dbgprintf`'s output goes nowhere. To debug on it, photograph the screen: the boot messages at the top left, the panic screen, and the output of shell commands like `lspci -v` and `vbemodes 8`.
 - **No network:** its Wi-Fi card has no driver, and it has no Ethernet port.
 
@@ -157,7 +159,7 @@ A 2015 laptop RetrOS runs on: a Celeron N2840 (Bay Trail-M), 4 GB of RAM, an 11.
 
 These were fast and caught real problems. `.claude/skills/check-change/check.sh` automates the first two: the clang check, compared with HEAD, and the runtime-library check for apps.
 
-For the C library, TinyCC, and the kernel code programs depend on (loading, memory, files, the terminal), the `test-c` skill's harness runs C programs on RetrOS in QEMU and compares them with Linux. It found most of the bugs in that code so far.
+For the C library, TinyCC, and the kernel code programs depend on (loading, memory, files, the terminal), the `test-c` skill's harness runs C programs on OgOs in QEMU and compares them with Linux. It found most of the bugs in that code so far.
 
 **Syntax-check kernel C with clang**, using the kernel's flags:
 
@@ -282,7 +284,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
   - **Transparency:** entry 255 is listed as magenta, `(255, 0, 255)`, so an image editor shows where it's transparent. The palette's own full magenta, entry 36, is listed as `(254, 0, 254)`, so only exact magenta means transparent.
   - **Reading them:** `bmp_parse` and `bmp_decode` in `lib/bmp.c` (`include/bmp.h`), built into the kernel and `libgraphic`. They never read outside the data they're given, since the kernel reads files from the disk with them, and refuse anything else with `-ERROR_BAD_IMAGE`.
   - **Other colors:** a file whose table lists the palette that way is used as it is. One an image editor saved with other colors, or in another order, is remapped: exact magenta becomes transparent, and every other color the palette's nearest.
-  - **`bin/bmptool`** (`tools/bmp.c`) converts palette indexes to a BMP and back (`raw2bmp`, `bmp2raw`), writes C arrays from BMPs (`bmp2c`), and checks whether RetrOS can read a file, and whether its colors are remapped (`check`). It reads files with `lib/bmp.c`.
+  - **`bin/bmptool`** (`tools/bmp.c`) converts palette indexes to a BMP and back (`raw2bmp`, `bmp2raw`), writes C arrays from BMPs (`bmp2c`), and checks whether OgOs can read a file, and whether its colors are remapped (`check`). It reads files with `lib/bmp.c`.
   - **New art:** `bmptool import IN.bmp OUT.bmp` converts the 24- or 32-bit BMP any image editor exports, or an editor's 8-bit one, to the format. Each pixel becomes the palette's nearest color (`palette_nearest`), and a pixel whose alpha is below half, or that's exact magenta, becomes transparent. A PNG goes through an editor's BMP export first.
   - **From the brand kit:** `node brand/tools/os-icons.mjs` writes every icon the OS has, into `rootfs/sysutil/icons/`, or into `images/` for the ones built into the kernel. Change them in the kit, not the BMP, which the next run overwrites. Most are drawn in `brand/os-icons/icons.mjs`, and `node brand/tools/os-icons-preview.mjs FILE.png NAME...` shows them enlarged. The About logo and the Start button's image come from the kit's assets. It needs Node 22, a C compiler, and Chrome for those two, and runs on the Mac.
   - **Tests:** `tests/images/run.sh` tests the reader and the tool on the Mac, under AddressSanitizer, with every layout, damaged and truncated files, and every BMP in `images/`.
@@ -449,7 +451,7 @@ Syscalls run with interrupts enabled, so they can be preempted.
 **Reading** (#113): `SYSCALL_TERM_READ` (`terminal_read`) reads a line typed at the caller's terminal. The C library's `stdin` uses it.
 - **Who may read:** only the program its shell is waiting for. `exec` without `-d` makes it the terminal's `reader` before it can run. Any other caller gets end of input at once, since the shell is taking the keys.
 - **Editing:** the line is edited on the input line, after what the program printed, with the shell's editing keys (`terminal_line_key`), typed in the shell's window. Enter adds the whole line to the text, so it's shown and logged as the program's.
-- **End of input:** Ctrl+D on an empty line; Ctrl+C, which throws the line away, since RetrOS has no signals; or the window closing.
+- **End of input:** Ctrl+D on an empty line; Ctrl+C, which throws the line away, since OgOs has no signals; or the window closing.
 - **The kernel's own `scan`,** which `tcp` and the text shell's login use, reads the same way.
 
 ## Selection and the clipboard
@@ -571,29 +573,29 @@ Syscalls run with interrupts enabled, so they can be preempted.
 
 ## C programs
 
-A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on RetrOS or in the builder, or with the builder's gcc. RetrOS's own apps (`apps/`, "Writing an app") use `libcore` and `libgraphic` instead, which aren't standard C.
+A program in standard C is built on OgOs's C library (`libc/`), with TinyCC on OgOs or in the builder, or with the builder's gcc. OgOs's own apps (`apps/`, "Writing an app") use `libcore` and `libgraphic` instead, which aren't standard C.
 
 **The C library** (`libc/`, its `README.md`):
-- **What it is:** musl, a whole release vendored in `libc/musl/` with its three security patches, of which `libc/Makefile` builds a part: strings, stdio, the stdlib, math, time, the environment, `setjmp`. RetrOS's own code in `libc/src/` does the startup, the POSIX calls on RetrOS's system calls, `errno` and `malloc`.
-- **How it fits RetrOS:**
+- **What it is:** musl, a whole release vendored in `libc/musl/` with its three security patches, of which `libc/Makefile` builds a part: strings, stdio, the stdlib, math, time, the environment, `setjmp`. OgOs's own code in `libc/src/` does the startup, the POSIX calls on OgOs's system calls, `errno` and `malloc`.
+- **How it fits OgOs:**
   - `libc/arch/` replaces two of musl's i386 headers by coming first in the include path, so musl's files stay unmodified:
-    - **The current thread:** musl finds it through `%gs`, which RetrOS doesn't set up, so it's one static structure, shared by a program's threads.
+    - **The current thread:** musl finds it through `%gs`, which OgOs doesn't set up, so it's one static structure, shared by a program's threads.
     - **Linux system calls:** the ones musl's own code makes, like stdio's `writev`, go to `libc/src/linux.c`, which does them with the library's functions; the rest return `ENOSYS`.
   - **The kernel's numbers:** system call numbers, error codes and file flags come from the kernel's own headers, which the library includes next to standard ones: `syscall_helper.h`, `errors.h` with `ERRORS_CODES_ONLY`, and `fs/fs_types.h`.
 - **Where it's installed:** headers in `/usr/include`, and `libc.a` and `crt1.o` in `/usr/lib`, with empty `libm.a` and friends as musl has them. In the repo, `rootfs/usr/`.
 - **How programs behave:**
   - descriptors 0 to 2 are the terminal. `stdout` is line-buffered. `stdin` reads lines typed at the terminal, if the program is the one its shell is waiting for; otherwise it's at its end;
-  - RetrOS's errors become `errno` values;
+  - OgOs's errors become `errno` values;
   - `rename` replaces an existing file;
   - the clock has whole seconds of local time. `CLOCK_MONOTONIC` has milliseconds since boot, for timing;
   - at most 4 MB of heap and 64 KB of stack.
 - **Not yet:** thread safety, `dup`, `exec`, signals, exit codes and windows (#117).
 
 **Building a program:**
-- **TinyCC on RetrOS:** `exec /bin/tcc.o main.c -o main`, then `exec main`, or `exec /bin/tcc.o -run main.c`.
+- **TinyCC on OgOs:** `exec /bin/tcc.o main.c -o main`, then `exec main`, or `exec /bin/tcc.o -run main.c`.
 - **TinyCC in the builder:** `apps/tcc/bin/i386-ogos-tcc main.c -o main`, with the same defaults, finding the library under `rootfs/`.
 - **gcc in the builder:** include `libc/program.mk` and link with its `STDC_*` variables (`libc/ogos.ld`).
-- **Either way, a program** is a flat binary at `0x1000000`. RetrOS starts it at its first byte, so `crt1.o`'s `_start` comes first, and `.bss` is written into the file as zeros, because RetrOS maps only what's in the file.
+- **Either way, a program** is a flat binary at `0x1000000`. OgOs starts it at its first byte, so `crt1.o`'s `_start` comes first, and `.bss` is written into the file as zeros, because OgOs maps only what's in the file.
 
 **TinyCC** (`apps/tcc`, its `README.md`):
 - **Patches:** upstream's tree in `tinycc/`, with a few, each marked `OgOs` in the code:
@@ -606,7 +608,7 @@ A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on
 
 **Benchmarks:** `apps/bench` builds two with gcc, `/bin/cpubench.o [ROUNDS]`, a prime sieve, and `/bin/iobench.o [KB]`, which writes, reads back and deletes a file in the current directory. Each does the same work every run and prints its time in milliseconds, from `CLOCK_MONOTONIC`.
 
-**Testing:** the `test-c` skill's harness (`tests/c/run.py`) runs C programs and TinyCC's own tests on RetrOS, compiled with gcc and the cross compiler, and with `--native`, with `/bin/tcc.o` on RetrOS.
+**Testing:** the `test-c` skill's harness (`tests/c/run.py`) runs C programs and TinyCC's own tests on OgOs, compiled with gcc and the cross compiler, and with `--native`, with `/bin/tcc.o` on OgOs.
 
 ## Kernel facts that have mattered
 
@@ -640,7 +642,7 @@ A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on
   - **Changing them:** the settings are read on every call, so `conf load sysutil/default.cfg` applies them right away. The taskbar redraws its clock once a minute.
   - **Screen space:** size buffers and screen space with the `TIME_FORMAT_*_MAX` lengths, which cover every setting. The kernel's printf has no `%02d`, so the formatters pad the numbers themselves.
 - **File dates:** FAT keeps the time of each file's last write. FatFs sets it from `get_fattime` (`fs/fatfs_port.c`), which reads the RTC, as does `fs_touch`, which the shell's `touch` uses. `fs_stat` and `fs_readdir` report it as a `struct time` in `struct fs_dirent`'s `written`, with a `centuary` of 0 for none.
-  - Files `make img` copies in get the build container's clock, which is UTC. So they look a few hours off from files created in RetrOS, which use the host's local time.
+  - Files `make img` copies in get the build container's clock, which is UTC. So they look a few hours off from files created in OgOs, which use the host's local time.
 - **Timers and sleeping:** the timer interrupts 250 times a second (`TIMER_HZ`, in `include/timer.h`), chosen in #193: 1000 Hz cost about 2% of a busy program's time in QEMU, and 100 Hz let input wait up to 21 ms while one ran, against 10 ms at 250 Hz. `sleep(ms)`, timeouts and `CLOCK_MONOTONIC` read the kernel's clock, `timer_get_ms()`, milliseconds since boot; `timer_get_interrupts()` counts the timer's interrupts. PCB sleep deadlines are `uint32_t`; a 16-bit field used to overflow after ~65 s.
   - **Waiting for something, with a timeout:** `kernel_wait(ms)` blocks the thread until `pcb_wake` wakes it or `ms` have passed (#198). The scheduler checks the deadline as it does a sleeping thread's, so while the CPU is halted, both end at the next timer interrupt after it (see "Idling"). To not miss a wake, check for what you're waiting for with interrupts off, and call `kernel_wait` before turning them on, as `netd` does: a wake then can't come in between.
   - **The clock reads the CPU's time stamp counter (TSC),** not the interrupt count, since interrupts can be lost: about 21% of them in QEMU at 1000 Hz (#193), and, until the disk driver stopped turning interrupts off, some during disk transfers (#196). At boot, `init_pit` measures the TSC's rate against PIT channel 2's counter, not its interrupts, and logs it (`[TIMER] TSC: 1000.081 MHz`). Without a TSC, or if the measurement fails, the clock counts interrupts and logs why. In QEMU it keeps within 0.1% of the host's clock.
@@ -668,7 +670,7 @@ A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on
 ## Writing an app
 
 1. **Create the app:** add `apps/<name>/<name>.cpp` and a `Makefile` (`APP_NAME`, `APP_OUTPUT := <name>.o`, `APP_LIBS := -lcore -lgraphic`, `include ../app.mk`). Then add the name to `APPS` in `apps/Makefile`.
-   - **Any name works:** RetrOS reads long names, so `mandelbrot.o` is opened by that name. (Before the FatFs move, names had to fit 8.3.)
+   - **Any name works:** OgOs reads long names, so `mandelbrot.o` is opened by that name. (Before the FatFs move, names had to fit 8.3.)
 2. **Write the window:** subclass `Window` from `apps/utils/Graphics.hpp`. A frame loop should:
    - drain events;
    - handle `GFX_EVENT_EXIT` and `GFX_EVENT_RESOLUTION`;
@@ -683,7 +685,7 @@ A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on
      - **Shared with the kernel:** `lib/scrollbar.c` and `lib/bevel.c` (`include/lib/bevel.h`) draw only through a fill function they're given (`scrollbar_paint`, `bevel_paint`), and are built into the kernel as well as `libgraphic`. The kernel fills a window itself. The versions that make system calls, `scrollbar_draw` and `gfx_draw_bevel`, are in `lib/graphics.c`, which only apps link.
 7. **Build and launch:** `docker compose up` installs the app into `rootfs/bin`. Launch it with `exec -d /bin/<name>.o`.
 
-These apps use RetrOS's own libraries, `libcore` and `libgraphic`, which aren't standard C. A program in standard C uses the C library instead: see "C programs".
+These apps use OgOs's own libraries, `libcore` and `libgraphic`, which aren't standard C. A program in standard C uses the C library instead: see "C programs".
 
 ## Workflow conventions
 

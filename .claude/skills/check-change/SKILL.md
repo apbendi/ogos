@@ -1,9 +1,9 @@
 ---
 name: check-change
-description: Use after editing RetrOS-32 kernel, library or app code, before handing the change back or drafting a commit, to check it as far as possible without a full Docker build or booting QEMU.
+description: Use after editing OgOs kernel, library or app code, before handing the change back or drafting a commit, to check it as far as possible without a full Docker build or booting QEMU.
 ---
 
-# Checking a RetrOS-32 change without booting
+# Checking an OgOs change without booting
 
 The real build runs GCC in Docker, and testing means booting QEMU. Both are slow, and booting needs the human's OK; with it, the `run-in-qemu` skill can boot it for you. Do these steps first, then tell the human exactly what's left for them to test.
 

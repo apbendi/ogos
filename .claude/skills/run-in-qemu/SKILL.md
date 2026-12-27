@@ -1,11 +1,11 @@
 ---
 name: run-in-qemu
-description: Use to boot RetrOS-32 in QEMU without a display and check a change at runtime, once the human has said you may boot it. Starts the OS, types shell commands, clicks the Start menu and windows, reads the serial log, takes screenshots, and stops in the kernel with lldb.
+description: Use to boot OgOs in QEMU without a display and check a change at runtime, once the human has said you may boot it. Starts the OS, types shell commands, clicks the Start menu and windows, reads the serial log, takes screenshots, and stops in the kernel with lldb.
 ---
 
-# Running RetrOS-32 in QEMU yourself
+# Running OgOs in QEMU yourself
 
-`qctl.py` in this directory boots RetrOS-32 in a QEMU with no window and drives it through QEMU's monitor. You type, click and take screenshots, and read the serial log in between. AGENTS.md still says to ask before booting, so only do this when the human has asked you to test at runtime or has said you may.
+`qctl.py` in this directory boots OgOs in a QEMU with no window and drives it through QEMU's monitor. You type, click and take screenshots, and read the serial log in between. AGENTS.md still says to ask before booting, so only do this when the human has asked you to test at runtime or has said you may.
 
 ## Before you start
 
@@ -42,9 +42,9 @@ $Q stop
   - **The shell comes to the front** for each check, and it starts at 32,32, over About and new apps' title bars. Drag it aside first, or clicks meant for those title bars land in the shell.
 - **`text`** prints the VGA text screen, for the boot menu and text mode.
 - **`mon CMD`** runs any QEMU monitor command.
-- **`clock SECONDS`** compares RetrOS's clock with the host's. It runs the shell's `uptime` twice, about SECONDS apart, times each line as it reaches the serial log, and prints the guest's milliseconds as a share of the host's, the timer interrupts a second, and the TSC's rate by the host's clock. In stock QEMU the TSC counts QEMU's clock in nanoseconds, so it runs at 1000 MHz; with `-icount` it follows the instructions run, like QEMU's clock. RetrOS's clock reads the TSC, so it should be within 0.1% of the host's, while the interrupts a second fall short of the timer's rate. Run something with `exec -d` first to measure under load.
+- **`clock SECONDS`** compares OgOs's clock with the host's. It runs the shell's `uptime` twice, about SECONDS apart, times each line as it reaches the serial log, and prints the guest's milliseconds as a share of the host's, the timer interrupts a second, and the TSC's rate by the host's clock. In stock QEMU the TSC counts QEMU's clock in nanoseconds, so it runs at 1000 MHz; with `-icount` it follows the instructions run, like QEMU's clock. OgOs's clock reads the TSC, so it should be within 0.1% of the host's, while the interrupts a second fall short of the timer's rate. Run something with `exec -d` first to measure under load.
   - **Timing lines:** `clock` presses Enter only after noting where the log ends, and without the pause `type` makes after each key, so the line is timed from when the command ran. A script that times other lines should do the same, or a line printed during that pause is timed up to 80 ms late.
-  - **`--trace`** also counts, from QEMU's trace events (`pic_set_irq`, `pic_interrupt`), the timer ticks QEMU raised and the share RetrOS took. Tracing slows QEMU, mostly its disk emulation, so compare traced numbers with traced ones.
+  - **`--trace`** also counts, from QEMU's trace events (`pic_set_irq`, `pic_interrupt`), the timer ticks QEMU raised and the share OgOs took. Tracing slows QEMU, mostly its disk emulation, so compare traced numbers with traced ones.
 
 ## How it behaves
 
