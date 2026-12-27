@@ -327,6 +327,25 @@ The OS draws in 256 colors, each an entry in a palette it loads itself. The bran
 - **The other support colors,** like Deep Blue and Light Blue, have no entry. An image that uses one gets the palette's nearest color, which can be well off, so draw the OS's images in the colors above, or for icons, others the palette has.
 - **Where it's defined:** the entries are in `lib/palette.c` and the names in `include/colors.h`, from the repository's root. "Colors" in the root `AGENTS.md` says what else has to change with an entry.
 
+### The mark in plain text
+
+Where there's only text in one color, like the shell's `about` command, the mark is drawn in ASCII, the only characters the Terminal's font has:
+
+```
+.--------------.
+| .----------. |
+| |          | |
+| |          | |
+| |          | |
+| |##        | |
+| '----------' |
+|        ----  |
+|==============|
+'--------------'
+```
+
+It has the mark's parts, front on: the case, the dark empty screen with the accent (`##`) at its bottom left, the slot on the chin, and the foot (`=`). The screen never carries the name here either. The name goes once, beside the mark, as text.
+
 ### The OS's icons
 
 The icons are pixel art drawn at their real size: 24 × 24 in the Start menu, 32 × 32 in Finder, the message boxes and System Information, whose computer is 48 × 48, and 16 × 16 in lists and toolbars. [`os-icons/`](os-icons/) has the drawings.

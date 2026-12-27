@@ -50,7 +50,7 @@ static void __callback __login_create_virt_disk(int opt){
      * The new disk is blank, so give it a filesystem: FAT12, since at 1 MB it has too few clusters for FAT16. This
      * used to be the shell's fat16 command, which formatted whatever disk was attached, the boot disk included (#46).
      */
-    if(fs_format("RETROS32", 1) < 0 || fs_mount() < 0){
+    if(fs_format("OGOS", 1) < 0 || fs_mount() < 0){
         warningf("Couldn't format the virtual disk\n");
         return;
     }
@@ -111,7 +111,7 @@ void __kthread_entry login()
     struct usermanager* usermanager= $services->usermanager;
 
     /* set title */
-    kernel_gfx_set_title("Welcome to RetrOS-32");
+    kernel_gfx_set_title("Welcome to OgOs");
 
     /* put it in the middle of screen based on window size */
     w->ops->move(w, (vbe_info->width - w->width) / 2, (vbe_info->height - w->height) / 2);
@@ -120,7 +120,7 @@ void __kthread_entry login()
     w->draw->box(w, 10, 10, 275-20, 100-20, COLOR_PAPER);
 
     /* draw text */
-    w->draw->text(w, 10+10, 10+10,  "Welcome to RetrOS", COLOR_INK);
+    w->draw->text(w, 10+10, 10+10,  "Welcome to OgOs", COLOR_INK);
     //w->draw->text(w, 10+10, 10+10+10,  "Please login", COLOR_INK);
 
     gfx_input_manager_add(&input_manager, (struct gfx_input){

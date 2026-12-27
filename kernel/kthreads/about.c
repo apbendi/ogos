@@ -71,7 +71,7 @@ void __kthread_entry about(int argc, char* argv[])
 EXPORT_KTHREAD(about);
 
 static const char* readme_text[] = {
-    "Welcome to the RetrOS-32",
+    "Welcome to the OgOs",
     "kernel readme.\n",
     " ", 
     "Scroll using arrow keys!",

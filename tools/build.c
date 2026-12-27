@@ -63,7 +63,7 @@ static int format(const char* image, int reserved)
 
     if(reserved > 0) snprintf(reserved_opt, sizeof(reserved_opt), "-R %d", reserved);
     remove(image);
-    snprintf(command, sizeof(command), "mkfs.fat -F 16 %s -n RETROS32 -C %s %d >/dev/null", reserved_opt, image, IMG_SIZE / 1024);
+    snprintf(command, sizeof(command), "mkfs.fat -F 16 %s -n OGOS -C %s %d >/dev/null", reserved_opt, image, IMG_SIZE / 1024);
 
     return system(command) == 0 ? 0 : -1;
 }

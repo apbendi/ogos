@@ -1,7 +1,7 @@
 /**
  * @file Bootloader.s 
  * @author Joe Bayer (joexbayer)
- * @brief Main bootloader for RetrOS-32 
+ * @brief Main bootloader for OgOs
  * @version 0.1
  * @date 2024-01-10
  * 
@@ -116,7 +116,7 @@ return:
 
 /* Stage 1 Strings */
 welcome_str:
-    .asciz "RetrOS-32 - Stage 1\n====================\n"
+    .asciz "OgOs - Stage 1\n==============\n"
 welcome_err_str:
     .asciz " > Error reading from disk.\n"
 total_error_str:
@@ -191,7 +191,7 @@ separator:
 
 /* The box's rows, which print_row pads to its right border */
 home_str:
-    .asciz "                       Welcome to RetrOS-32 Bootloader  \n"
+    .asciz "                         Welcome to OgOs Bootloader\n"
 kernel_str:
     .asciz "Loaded kernel."
 choice_str:

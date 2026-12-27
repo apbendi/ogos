@@ -52,7 +52,7 @@ static char* error_string[] = {
     "Missing closing quote.",
     "Arguments too long.",
     "Can't move a directory inside itself.",
-    "Not an image RetrOS can read."
+    "Not an image OgOs can read."
 };
 
 char* error_get_string(error_t err)

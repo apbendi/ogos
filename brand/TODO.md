@@ -11,21 +11,20 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Inside the OS
 
-### 1. There's no text-mode mark
+### 1. There's no mark in text-mode color
 
-**Problem:** several places draw in VGA text, with 16 colors and code page 437, and the kit has nothing for them:
+**Problem:** the guide has the mark in one-color ASCII ("The mark in plain text"), which the shell's `about` command shows. VGA text mode can do more, with 16 colors and code page 437, and the kit has nothing for it. These places draw there, with the name as plain text:
 - **The bootloader's menu:** `boot/bootloader.s`. It has only about 150 bytes free, so any art there has to be tiny.
 - **The text-mode shell's banner:** `kernel/kthreads/shell.c`.
 - **The text-mode greeting:** in `kernel()`, `kernel/kernel.c`.
-- **The shell's `about` command:** `kernel/cmds.c`, `RETROS_ASCII_ART_INFO`. It's an ASCII computer with the name on its screen, which the guide rules out.
 
 **To do:**
 - Draw the mark in code page 437: the monitor, the accent at the screen's bottom left, the screen otherwise empty.
 - Draw the wordmark the same way.
 - Map the palette to the 16 text colors.
-- Add a "Text mode" section to the guide, and put the art in `assets/` as text files the OS can include.
+- Add them to the guide, and put the art in `assets/` as text files the OS can include.
 
-**Done when:** the guide has the section, the art is in the kit, and it shows correctly in QEMU's text mode.
+**Done when:** the guide covers it, the art is in the kit, and it shows correctly in QEMU's text mode.
 
 ### 2. How much of the interface the kit covers
 
@@ -41,25 +40,9 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 **To do, if it should:** add a loader to the OS that keeps pixel art on its grid at any resolution, by scaling by whole numbers and centering, and export the wallpaper in the format it reads. The OS's BMP reader stops at 256 pixels a side.
 
-### 4. Where the name lands in the OS
-
-**Not a kit change:** this is the map for the fork. These are the places users still see RetrOS's name:
-
-| Where | What |
-|---|---|
-| `kernel/kthreads/login.c` | The welcome window's title and text, and the virtual disk's label |
-| `kernel/kthreads/about.c` | The readme's text |
-| `kernel/kthreads/shell.c` | `about_text`, and the text-mode banner |
-| `kernel/cmds.c` | The `about` command's ASCII art |
-| `kernel/kernel.c` | The text-mode greeting |
-| `boot/bootloader.s` | The bootloader's banners |
-| `rootfs/web/` | The pages the OS's web server serves |
-
-**Code names** are the fork's business, not the brand's: TinyCC's `TARGETOS_RetrOS`, `__RetrOS32MOCK`, and source comments.
-
 ## In the guide
 
-### 5. The name in plain text
+### 4. The name in plain text
 
 **Problem:** the guide spells the name in the pixel faces, in Jost and in OgOs Micro. It doesn't cover prose, code or URLs, or say how to pronounce the name.
 
@@ -71,7 +54,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 **Decision:** the pronunciation. The name reads as OG OS, so the options are "oh-gee-oh-ess", "oh-gee-oss" or "og-oss".
 
-### 6. Terms for using the marks
+### 5. Terms for using the marks
 
 **Problem:** the "Powered by OgOs" badge invites other people to put the mark on their pages, but the kit says neither what anyone may do with its marks nor what license its assets are under.
 
@@ -83,7 +66,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Housekeeping
 
-### 7. One asset doesn't match the build
+### 6. One asset doesn't match the build
 
 **Problem:** `assets/patch/round-patch.svg` is an optimized copy, not what `npm run build` writes. Every build rewrites it, so the README's "rebuilds are deterministic" doesn't hold.
 
@@ -93,7 +76,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Before going public
 
-### 8. Check that the name is free
+### 7. Check that the name is free
 
 **Problem:** whether OgOs is free hasn't been checked: domains, a GitHub organization, package names, other projects and trademarks.
 

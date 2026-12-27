@@ -489,20 +489,20 @@ static int about(){
 
     struct memory_map* map = memory_map_get();
 
-    /* neofetch style twritef */
-    #define RETROS_ASCII_ART_INFO \
-    "                  .----.      Kernel: RetrOS-32 0.0.1 alpha\n" \
-    "      .---------. | == |      Build Date: " __DATE__ "\n" \
-    "      |.-\"\"\"\"\"-.| |----|      Build Time: " __TIME__ "\n" \
-    "      ||       || | == |      Memory: %d bytes\n" \
-    "      ||RetrOS || |----|      Display: VGA\n" \
-    "      |'-.....-'| |::::|                \n" \
-    "      `\"\")---(\"\"` |___.|                \n" \
-    "     /:::::::::::\" _  \"                \n" \
-    "    /:::=======:::\\`\\`\\             \n" \
-    "    `\"\"\"\"\"\"\"\"\"\"\"\"\"`  '-'                \n"
+    /* neofetch style twritef, with the brand's mark (brand/GUIDE.md, "The mark in plain text") */
+    #define ABOUT_ART_INFO \
+    "  .--------------.\n" \
+    "  | .----------. |   " KERNEL_NAME " " KERNEL_VERSION " " KERNEL_RELEASE "\n" \
+    "  | |          | |\n" \
+    "  | |          | |   Build Date: " KERNEL_DATE "\n" \
+    "  | |          | |   Build Time: " KERNEL_TIME "\n" \
+    "  | |##        | |   Memory:     %d KB\n" \
+    "  | '----------' |   Display:    VGA\n" \
+    "  |        ----  |\n" \
+    "  |==============|\n" \
+    "  '--------------'\n"
 
-    twritef(RETROS_ASCII_ART_INFO, map->total);
+    twritef(ABOUT_ART_INFO, map->total / 1024);
 
     return 0;
 }

@@ -96,7 +96,7 @@ static struct shell* __shell_current()
 	return (struct shell*) $process->current->local;
 }
 
-static char* about_text = "\nRetrOS-32 - 32bit Operating System\n    " KERNEL_RELEASE " " KERNEL_VERSION " - " KERNEL_DATE "\n";
+static char* about_text = "\nOgOs - 32-bit Operating System\n    " KERNEL_RELEASE " " KERNEL_VERSION " - " KERNEL_DATE "\n";
 
 /*
  *	IMPLEMENTATIONS
@@ -1416,7 +1416,7 @@ static void __kthread_entry textshell()
 	twritef("Type 'help' for a list of commands\n");
 	term->ops->commit(term);
 	while (1){
-		scrwrite(0, 0, "                              RetrOS 32 - Textmode                              ", VGA_COLOR_BLUE | VGA_COLOR_LIGHT_GREY << 4);
+		scrwrite(0, 0, "                                OgOs - Textmode                                 ", VGA_COLOR_BLUE | VGA_COLOR_LIGHT_GREY << 4);
 		c = scr_keyboard_get(1);
 		if(c == 0) continue;
 

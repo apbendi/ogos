@@ -154,7 +154,7 @@ void kernel(uint32_t magic)
 		kernel_boot_printf("Graphics initialized.");
 	} else {
 		scr_clear();
-		scrwrite(0, 0, "Welcome to RetrOS32-32 textmode.", VGA_COLOR_WHITE);
+		scrwrite(0, 0, "Welcome to OgOs textmode.", VGA_COLOR_WHITE);
 	}
 	
 	/* Initilize the keyboard and mouse */

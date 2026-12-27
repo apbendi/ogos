@@ -1,4 +1,4 @@
-/* An example C program. Compile and run it on RetrOS with TinyCC:
+/* An example C program. Compile and run it on OgOs with TinyCC:
  *
  *   exec /bin/tcc.o hello.c -o hello
  *   exec hello
