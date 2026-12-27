@@ -291,7 +291,7 @@ Use this to judge any piece, your own or someone else's. The `ogos-brand-review`
 1. **The mark:** is the monitor there, intact, or clearly homaged? Is it drawn from a master or with `frame()`, not stretched?
 2. **The light:** is it at the bottom left, and is there only one sun?
 3. **The name:** does it appear once, spelled OgOs (or OGOS in a patch, or in Micro)?
-4. **Color:** is every color in the palette (`tools/check.mjs`)? Is Desktop Blue, or the theme's ground, the main ground? Are orange and red only light?
+4. **Color:** is every color in the palette (`tools/check.mjs`), or for one of the OS's icons, in the OS's? Is Desktop Blue, or the theme's ground, the main ground? Are orange and red only light?
 5. **Type:** is it from the kit, and is the text outlined, not live? Is Jost used only in patches?
 6. **The grid:** is the pixel art at whole-number scales, on one base pixel?
 7. **The theme:** is it one theme, or the base, with no theme's details mixed into another's?
@@ -324,13 +324,26 @@ The OS draws in 256 colors, each an entry in a palette it loads itself. The bran
 - **Quiet text on cream,** like an inactive window's title, is entry 163, `COLOR_FACE_TEXT_QUIET`. It's a warm gray from the standard palette, `#716951`, not one of the brand's.
 - **Signal Red on Desktop Blue** is as hard to read here as anywhere. The panic screen's heading sits on a Case Cream band for that reason.
 - **Exceptions, on purpose:** the Editor's code colors and error messages, and System Information's green usage bars, use the standard palette.
-- **The other support colors,** like Deep Blue and Light Blue, have no entry. An image that uses one gets the palette's nearest color, which can be well off, so draw the OS's images in the colors above or check them on screen.
+- **The other support colors,** like Deep Blue and Light Blue, have no entry. An image that uses one gets the palette's nearest color, which can be well off, so draw the OS's images in the colors above, or for icons, others the palette has.
 - **Where it's defined:** the entries are in `lib/palette.c` and the names in `include/colors.h`, from the repository's root. "Colors" in the root `AGENTS.md` says what else has to change with an entry.
+
+### The OS's icons
+
+The icons are pixel art drawn at their real size: 24 × 24 in the Start menu, 32 × 32 in Finder, the message boxes and System Information, whose computer is 48 × 48, and 16 × 16 in lists and toolbars. [`os-icons/`](os-icons/) has the drawings.
+
+- **Object is the main style:** the thing itself, front on, with an ink or dark outline, flat fills, fine lines and true proportions. **Isometric** mixes in where an object suits it, like a cube or a computer. It gets hard to read at 16 × 16, so keep it to the bigger sizes. **A small window** suits a program or file with no object of its own.
+- **Serious, not toy-like.** Leave out white highlights along every edge, thick chunky parts and orange for its own sake.
+- **Color goes by how close the icon is to the core of the system.** System Information's keep to the brand's colors. Programs and files start from them and add what the object needs, like a manila folder or a green calculator display. Games can use anything the OS's palette has. This is the one place the kit goes outside its own palette, and every color has to be an entry in `lib/palette.c`, so it shows exactly as drawn.
+- **Show the thing, not what it runs on.** A terminal is a screen with a prompt, with no monitor around it.
+- **Pick the object that says what the program does.** A painter's palette says paint program, so Colors is color chips. An alarm clock says alarm, so Clock is a wall clock.
+- **A folder has a low, wide tab,** about half the folder's width and nearly as wide at its top. A tall or steeply sloping one looks like a spike.
+- **The outline is whole and even:** the same width all the way round, with nothing cut off at the image's edge. Step a slope regularly, like a pixel across for every two down, so its line doesn't thicken partway.
+- **An icon can pay tribute to a classic of its kind** through its shape and colors, as Calc does to the HP-12C, but without its maker's name or logo.
+- **A page's subject can hang off its lower right corner,** like a web page's globe or a settings file's gear. That leaves it room to be recognized at 16 × 16.
 
 ## Outside the kit
 
 The kit doesn't settle these. Where a piece needs one, use the default given here, and raise it with the operator when it matters.
 
 - **A face for long text,** like documentation or a website's body copy: use the reader's system UI font.
-- **The OS's icons:** draw them in the colors in "In the OS itself", and check them on screen.
 - **Embroidery:** the patches are drawn in the palette, with no thread colors. Match threads to the palette with whoever makes them.

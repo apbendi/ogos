@@ -24,7 +24,7 @@ $Q wait "Created new window for /bin/graphs" --timeout 10
 $Q log                                # serial lines since that last action, without window-focus noise
 $Q shot                               # saves .qemu/shot-HHMMSS.png and prints the path; Read it to look
 $Q click 60 753                       # open the Start menu
-$Q click 60 420                       # ...and pick Finder
+$Q click 60 342                       # ...and pick Finder
 $Q stop
 ```
 
@@ -77,7 +77,7 @@ $Q stop
   |---|---|
   | Start | 60, 753 |
   | Workspaces | y 753; x 111 for 1, 133 for 2, 155 for 3, 177 for 4 |
-  | Start menu items | x 60; y 396 Terminal, 420 Finder, 444 SysInfo, 468 Editor, 492 Cube, 516 Colors, 540 Clock, 564 Calc, 588 Users, 612 Wolfstein, 642 Readme, 666 About, 696 Reboot, 720 Shutdown |
+  | Start menu items | x 60; y 314 Terminal, 342 Finder, 370 SysInfo, 398 Editor, 426 Cube, 454 Colors, 482 Clock, 510 Calc, 538 Users, 566 Wolfstein, 594 Breakout, 628 Readme, 656 About, 690 Reboot, 718 Shutdown |
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.
   - `x`, `y`, `w` and `h` are the window's rectangle, frame included. Its title bar is the first `TITLE_HEIGHT` rows (in `qctl.py`).

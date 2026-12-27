@@ -1,20 +1,24 @@
 /*
- * Writes the OS's icons from the kit's assets, as the 8-bit BMPs in the OS's
- * own palette that it reads, into rootfs/sysutil/icons/ at the repository's
- * root, or images/ for the ones built into the kernel. Build the OS afterwards
- * to put them on its disk.
+ * Writes the OS's icons, as the 8-bit BMPs in the OS's own palette that it
+ * reads, into rootfs/sysutil/icons/ at the repository's root, or images/ for
+ * the ones built into the kernel. Build the OS afterwards to put them on its
+ * disk.
  *
- *   node tools/os-icons.mjs          # every icon below
- *   node tools/os-icons.mjs logo     # only these
+ *   node tools/os-icons.mjs                    # every icon
+ *   node tools/os-icons.mjs logo terminal_24   # only these
  *
- * To add an icon, add it to ICONS. Each is a catalog asset at a whole-number
- * scale, at most 256 pixels a side. For a small icon, draw an asset at its
- * size: don't scale a bigger one down.
+ * They come from two places:
+ * - Most are drawn a pixel at a time in os-icons/icons.mjs, in the OS's own
+ *   colors. They're written exactly as drawn. See them first with
+ *   tools/os-icons-preview.mjs.
+ * - LOCKUPS, below, are catalog assets at a whole-number scale, at most 256
+ *   pixels a side. For a small image, draw an asset at its size: don't scale
+ *   a bigger one down. Each is rendered with Chrome, then every pixel gets the
+ *   palette's nearest color, so this prints what each color became, and marks
+ *   the ones that are well off.
  *
- * It renders each asset with Chrome, then converts it with the OS's own
- * bmptool (tools/bmp.c), built with the machine's C compiler in a temporary
- * folder. bmptool gives each pixel the palette's nearest color, so this
- * prints what each color became, and marks the ones that are well off.
+ * Both go through the OS's own bmptool (tools/bmp.c), built with the
+ * machine's C compiler in a temporary folder.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,11 +28,13 @@ import { CATALOG } from './catalog.mjs';
 import { colorName, docSize } from './lib/core.mjs';
 import { decodePng } from './lib/png.mjs';
 import { openRasterizer } from './lib/raster.mjs';
+import { ICONS } from '../os-icons/icons.mjs';
+import { COLORS } from '../os-icons/lib.mjs';
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = 'rootfs/sysutil/icons';
 
-const ICONS = [
+const LOCKUPS = [
   { name: 'logo', asset: 'sunrise-screen', scale: 2 }, // the About window's
   { name: 'start_logo', asset: 'start-button', scale: 1, out: 'images' }, // the Start button's, shown with no disk too
 ];
@@ -75,10 +81,22 @@ function converted({ w, h, rgba }, bmp) {
   return out;
 }
 
-const names = process.argv.slice(2);
-const unknown = names.filter((n) => !ICONS.some((i) => i.name === n));
+const TRANSPARENT = 255;
+
+// The drawings' colors have to be the OS's: its palette is 6 bits a channel, as the screen shows it.
+const palette = [...fs.readFileSync(path.join(REPO, 'lib/palette.c'), 'utf8').replace(/\/\*[^]*?\*\//g, '').matchAll(/\{(\d+), (\d+), (\d+)\}/g)]
+  .map((m) => hex(m.slice(1).map((v) => Math.floor((v * 255 + 31) / 63))));
+for (const { hex: color, entry, name } of Object.values(COLORS)) {
+  if (palette[entry] === color) continue;
+  console.error(`${name} is ${color} in os-icons/lib.mjs, but entry ${entry} in lib/palette.c is ${palette[entry]}`);
+  process.exit(1);
+}
+
+const names = process.argv.slice(2), all = [...LOCKUPS, ...ICONS].map((i) => i.name);
+const wanted = (icon) => !names.length || names.includes(icon.name);
+const unknown = names.filter((n) => !all.includes(n));
 if (unknown.length) {
-  console.error(`unknown icon: ${unknown.join(', ')} (there's ${ICONS.map((i) => i.name).join(', ')})`);
+  console.error(`unknown icon: ${unknown.join(', ')} (there's ${all.join(', ')})`);
   process.exit(1);
 }
 
@@ -87,8 +105,15 @@ let raster;
 try {
   const bmptool = path.join(tmp, 'bmptool');
   execFileSync('cc', ['tools/bmp.c', 'lib/bmp.c', 'lib/palette.c', '-idirafter', 'include', '-O1', '-o', bmptool], { cwd: REPO, stdio: 'inherit' });
-  raster = await openRasterizer();
-  for (const icon of ICONS.filter((i) => !names.length || names.includes(i.name))) {
+  for (const { name, builtIn, w, h, rows } of ICONS.filter(wanted)) {
+    const raw = path.join(tmp, `${name}.raw`), file = `${builtIn ? 'images' : OUT}/${name}.bmp`;
+    fs.writeFileSync(raw, Buffer.from([...rows.join('')].map((k) => (k === '.' ? TRANSPARENT : COLORS[k].entry))));
+    execFileSync(bmptool, ['raw2bmp', w, h, raw, path.join(REPO, file)], { stdio: 'inherit' });
+    console.log(`${file}: ${w} x ${h}`);
+  }
+  const lockups = LOCKUPS.filter(wanted);
+  if (lockups.length) raster = await openRasterizer();
+  for (const icon of lockups) {
     const svg = CATALOG.find((e) => e.id === icon.asset).svg();
     const { w, h } = docSize(svg);
     const image = decodePng(await raster.png(svg, w * icon.scale, h * icon.scale));

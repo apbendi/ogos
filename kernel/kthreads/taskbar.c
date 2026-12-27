@@ -40,14 +40,14 @@
 #define TASKBAR_MENU_X TASKBAR_START_X
 #define TASKBAR_MENU_WIDTH 152
 #define TASKBAR_MENU_PADDING 4
-#define TASKBAR_ITEM_HEIGHT 24
+#define TASKBAR_ITEM_HEIGHT 28
 /* The space a divider takes above its item */
 #define TASKBAR_DIVIDER_HEIGHT 6
 
 /* In the menu's items, how far the icon and the name are from the left */
 #define TASKBAR_ICON_X 8
-#define TASKBAR_NAME_X 32
-#define TASKBAR_ICON_SIZE 16
+#define TASKBAR_NAME_X 40
+#define TASKBAR_ICON_SIZE 24
 
 /* The workspaces' field, right of the Start button on its rows, with a cell for each inside its edge and a pixel of space */
 #define TASKBAR_WORKSPACES_X (TASKBAR_START_X + TASKBAR_START_WIDTH + 6)
@@ -77,6 +77,7 @@ static void __callback taskbar_cube();
 static void __callback taskbar_colors();
 static void __callback taskbar_clock();
 static void __callback taskbar_wolfstein();
+static void __callback taskbar_breakout();
 static void __callback taskbar_calc();
 static void __callback taskbar_users();
 static void __callback taskbar_sysinf();
@@ -99,20 +100,21 @@ struct taskbar_item {
 };
 
 static const struct taskbar_item taskbar_items[] = {
-    { .name = "Terminal",  .icon = "terminal_16", .callback = &taskbar_terminal },
-    { .name = "Finder",    .icon = "finder_16",   .callback = &taskbar_finder },
-    { .name = "SysInfo",   .icon = "desktop_16",  .callback = &taskbar_sysinf },
-    { .name = "Editor",    .icon = "editor_16",   .callback = &taskbar_editor },
-    { .name = "Cube",      .icon = "bin_16",      .callback = &taskbar_cube },
-    { .name = "Colors",    .icon = "bin_16",      .callback = &taskbar_colors },
-    { .name = "Clock",     .icon = "clock_16",    .callback = &taskbar_clock },
-    { .name = "Calc",      .icon = "calc_16",     .callback = &taskbar_calc },
-    { .name = "Users",     .icon = "bin_16",      .callback = &taskbar_users },
-    { .name = "Wolfstein", .icon = "bin_16",      .callback = &taskbar_wolfstein },
-    { .name = "Readme",    .icon = "desktop_16",  .callback = &taskbar_readme, .divided = true },
-    { .name = "About",     .icon = "desktop_16",  .callback = &taskbar_about },
-    { .name = "Reboot",    .icon = "desktop_16",  .callback = &taskbar_reboot, .divided = true },
-    { .name = "Shutdown",  .icon = "desktop_16",  .callback = &taskbar_shutdown },
+    { .name = "Terminal",  .icon = "terminal_24", .callback = &taskbar_terminal },
+    { .name = "Finder",    .icon = "finder_24",   .callback = &taskbar_finder },
+    { .name = "SysInfo",   .icon = "sysinfo_24",  .callback = &taskbar_sysinf },
+    { .name = "Editor",    .icon = "editor_24",   .callback = &taskbar_editor },
+    { .name = "Cube",      .icon = "cube_24",     .callback = &taskbar_cube },
+    { .name = "Colors",    .icon = "colors_24",   .callback = &taskbar_colors },
+    { .name = "Clock",     .icon = "clock_24",    .callback = &taskbar_clock },
+    { .name = "Calc",      .icon = "calc_24",     .callback = &taskbar_calc },
+    { .name = "Users",     .icon = "program_24",  .callback = &taskbar_users },
+    { .name = "Wolfstein", .icon = "wolf3d_24",   .callback = &taskbar_wolfstein },
+    { .name = "Breakout",  .icon = "breakout_24", .callback = &taskbar_breakout },
+    { .name = "Readme",    .icon = "help_24",     .callback = &taskbar_readme, .divided = true },
+    { .name = "About",     .icon = "about_24",    .callback = &taskbar_about },
+    { .name = "Reboot",    .icon = "reboot_24",   .callback = &taskbar_reboot, .divided = true },
+    { .name = "Shutdown",  .icon = "shutdown_24", .callback = &taskbar_shutdown },
 };
 #define TASKBAR_ITEMS ((int)(sizeof(taskbar_items) / sizeof(taskbar_items[0])))
 
@@ -304,7 +306,9 @@ static void taskbar_open_menu(struct window* w)
             w->draw->rect(w, left, top - TASKBAR_DIVIDER_HEIGHT/2, item_width, 1, COLOR_FACE_LIGHT);
         }
         w->draw->box(w, left, top, item_width, TASKBAR_ITEM_HEIGHT, COLOR_FACE);
-        w->draw->image(w, x + TASKBAR_ICON_X, top + TASKBAR_CENTER(TASKBAR_ITEM_HEIGHT, TASKBAR_ICON_SIZE), icon_get(taskbar_items[i].icon));
+        /* Centered, since the placeholder for one that can't be read is smaller */
+        const struct image* icon = icon_get(taskbar_items[i].icon);
+        w->draw->image(w, x + TASKBAR_ICON_X + TASKBAR_CENTER(TASKBAR_ICON_SIZE, icon->width), top + TASKBAR_CENTER(TASKBAR_ITEM_HEIGHT, icon->height), icon);
         w->draw->text(w, x + TASKBAR_NAME_X, top + TASKBAR_CENTER(TASKBAR_ITEM_HEIGHT, 8), taskbar_items[i].name, COLOR_INK);
     }
 
@@ -451,6 +455,11 @@ static void taskbar_start_program(char* program, char* title)
 static void __callback taskbar_wolfstein()
 {
     taskbar_start_program("/bin/wolf3d.o", "Wolfstein");
+}
+
+static void __callback taskbar_breakout()
+{
+    taskbar_start_program("/bin/breakout.o", "Breakout");
 }
 
 static void __callback taskbar_terminal()

@@ -33,11 +33,12 @@ enum {
     TREE_ICON_TEXT,
     TREE_ICON_HTML,
     TREE_ICON_CFG,
+    TREE_ICON_SCRIPT,
     TREE_ICON_IMAGE,
     TREE_ICON_COUNT
 };
 static const char* const tree_icon_names[TREE_ICON_COUNT] = {
-    "file_16", "cfile_16", "hfile_16", "text_16", "html_16", "cfg_16", "image_16",
+    "file_16", "cfile_16", "hfile_16", "text_16", "html_16", "cfg_16", "script_16", "image_16",
 };
 
 /* Which icon a file's row shows, by how its name ends, in any case */
@@ -45,8 +46,8 @@ static const struct {
     const char* ending;
     int icon;
 } tree_icon_endings[] = {
-    {".c", TREE_ICON_C},       {".h", TREE_ICON_H},     {".txt", TREE_ICON_TEXT}, {".htm", TREE_ICON_HTML},
-    {".html", TREE_ICON_HTML}, {".cfg", TREE_ICON_CFG}, {".bmp", TREE_ICON_IMAGE},
+    {".c", TREE_ICON_C},       {".h", TREE_ICON_H},     {".txt", TREE_ICON_TEXT},  {".htm", TREE_ICON_HTML},
+    {".html", TREE_ICON_HTML}, {".cfg", TREE_ICON_CFG}, {".sh", TREE_ICON_SCRIPT}, {".bmp", TREE_ICON_IMAGE},
 };
 
 /**

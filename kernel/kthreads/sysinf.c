@@ -18,7 +18,6 @@
 #include <gfx/gfxlib.h>
 #include <kutils.h>
 #include <libc.h>
-#include <images.h>
 #include <gfx/icons.h>
 #include <pci.h>
 
@@ -150,7 +149,8 @@ static void sysinf_draw_mem(struct window* w, struct tab* tab)
     w->draw->rect(w, 31, HEIGHT/2+10+10+10+10+10+11, permanent_usage, 8, COLOR_VGA_GREEN);
     w->draw->textf(w, 30, HEIGHT/2+10+10+10+10+10+10+12, COLOR_INK, "Permanent: %d%", permanent_usage);
 
-    w->draw->image(w, 175, HEIGHT/2+10+10+10+5, &computer_icon);
+    /* 48x48, centered in the space beside the bars and their text */
+    w->draw->image(w, 189, HEIGHT/2+10+20, icon_get("computer_48"));
 }
 
 static void sysinf_draw_net(struct window* w, struct tab* tab)
@@ -167,7 +167,7 @@ static void sysinf_draw_net(struct window* w, struct tab* tab)
 
     SECTION(w, 24, 48, WIDTH-48, HEIGHT/3-48, "Stats");
 
-    w->draw->image(w, WIDTH/2 + 40, 45+10, icon_get("wlan_32"));
+    w->draw->image(w, WIDTH/2 + 40, 45+10, icon_get("network_32"));
 
     w->draw->textf(w, 30, 45+10, COLOR_INK, "TX:        %d", info.sent);
     w->draw->textf(w, 30, 45+20, COLOR_INK, "RX:        %d", info.recvd);
@@ -244,13 +244,13 @@ static void sysinf_draw_dev(struct window* w, struct tab* tab)
         const struct image* icon;
         switch (devices[i].class){
         case 0x6:
-            icon = icon_get("menu_16");
+            icon = icon_get("bridge_16");
             break;
         case 0x2:
-            icon = icon_get("wlan_16");
+            icon = icon_get("network_16");
             break;
         default:
-            icon = icon_get("desktop_16");
+            icon = icon_get("device_16");
             break;
         }
 

@@ -61,24 +61,35 @@ int gfx_draw_image(int x, int y, const struct image* image)
 	return gfx_draw_syscall(GFX_DRAW_IMAGE, &draw, 0);
 }
 
-/* The image for one that can't be loaded: a white box, outlined in dark gray, with a red X, like the kernel's */
+/* The image for one that can't be loaded: a page with a red cross, the same as the kernel's missing_image */
+static const char placeholder_rows[16][17] = {
+	"................",
+	"..kkkkkkkk......",
+	"..kwwwwwwkk.....",
+	"..kwwwwwwkXk....",
+	"..kwwwwwwkXXk...",
+	"..kwwwwwwkkkkk..",
+	"..kwrrwwwrrwwk..",
+	"..kwwrrwrrwwwk..",
+	"..kwwwrrrwwwwk..",
+	"..kwwwrrrwwwwk..",
+	"..kwwrrwrrwwwk..",
+	"..kwrrwwwrrwwk..",
+	"..kwwwwwwwwwwk..",
+	"..kwwwwwwwwwwk..",
+	"..kkkkkkkkkkkk..",
+	"................",
+};
 static unsigned char placeholder[16 * 16];
 
 static const unsigned char* placeholder_pixels(void)
 {
+	/* The first pixel is transparent, which isn't 0, once they're all set */
 	if(placeholder[0] == 0){
-		for (int y = 0; y < 16; y++){
-			for (int x = 0; x < 16; x++){
-				unsigned char color = COLOR_TRANSPARENT;
-				if(x >= 1 && x <= 14 && y >= 1 && y <= 14){
-					color = x == 1 || x == 14 || y == 1 || y == 14 ? 8 : 15;
-				}
-				/* The X: two pixels wide, from row 4 to 11 */
-				int d = y < 8 ? y : 15 - y;
-				if(y >= 4 && y <= 11 && (x == d || x == d + 1 || x == 15 - d || x == 14 - d)){
-					color = 12;
-				}
-				placeholder[y * 16 + x] = color;
+		for (int y = 15; y >= 0; y--){
+			for (int x = 15; x >= 0; x--){
+				char key = placeholder_rows[y][x];
+				placeholder[y * 16 + x] = key == 'k' ? COLOR_INK : key == 'w' ? COLOR_FACE_LIGHT : key == 'r' ? COLOR_SIGNAL_RED : key == 'X' ? 28 : COLOR_TRANSPARENT;
 			}
 		}
 	}

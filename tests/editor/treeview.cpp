@@ -276,9 +276,9 @@ static void testScroll()
 }
 
 /**
- * Each row's icon, by how the file's name ends, in any case: C and header files, text, web pages, settings and images
- * have their own, and everything else, .sh, .o and .out included, the plain file's. A folder is a folder, whatever its
- * name
+ * Each row's icon, by how the file's name ends, in any case: C and header files, text, web pages, settings, scripts and
+ * images have their own, and everything else, .o and .out included, the plain file's. A folder is a folder, whatever
+ * its name
  */
 static void testIcons()
 {
@@ -289,7 +289,8 @@ static void testIcons()
         {"/a.c", "cfile_16"},      {"/B.C", "cfile_16"},     {"/c.h", "hfile_16"},     {"/D.H", "hfile_16"},
         {"/e.txt", "text_16"},     {"/F.Txt", "text_16"},    {"/g.htm", "html_16"},    {"/h.html", "html_16"},
         {"/I.HTML", "html_16"},    {"/j.cfg", "cfg_16"},     {"/k.bmp", "image_16"},   {"/L.BMP", "image_16"},
-        {"/m.sh", "file_16"},      {"/n.o", "file_16"},      {"/o.out", "file_16"},    {"/p", "file_16"},
+        {"/m.sh", "script_16"},    {"/M2.SH", "script_16"},  {"/n.o", "file_16"},      {"/o.out", "file_16"},
+        {"/p", "file_16"},
         {"/qc", "file_16"},        {"/r.cc", "file_16"},     {"/s.cfgx", "file_16"},   {"/t.c.txt", "text_16"},
         {"/u.html.c", "cfile_16"}, {"/v.htmlx", "file_16"},  {"/w.txt/", "folder_16"},
     };

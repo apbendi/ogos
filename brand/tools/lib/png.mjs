@@ -1,5 +1,6 @@
 /*
- * Reads PNGs, for the tools that look at pixels: check.mjs and os-icons.mjs.
+ * Reads PNGs, for the tools that look at pixels, check.mjs and os-icons.mjs, and writes them, for
+ * os-icons-preview.mjs.
  */
 import zlib from 'node:zlib';
 
@@ -50,4 +51,21 @@ export function decodePng(buf) {
     rgba.set([r, g, b, a], i * 4);
   }
   return { w: ihdr.w, h: ihdr.h, rgba };
+}
+
+// Encodes an image, 4 bytes a pixel, as an 8-bit PNG.
+export function encodePng({ w, h, rgba }) {
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]), out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(zlib.crc32(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13), raw = Buffer.alloc(h * (w * 4 + 1));
+  head.writeUInt32BE(w, 0);
+  head.writeUInt32BE(h, 4);
+  head.set([8, 6], 8);
+  for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  return Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }

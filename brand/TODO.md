@@ -11,19 +11,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Inside the OS
 
-### 1. The OS's icons aren't the brand's
-
-**Problem:** apart from the About window's logo and the Start button's, the icons are still RetrOS's, and the kit has nothing to replace them with.
-- **On the disk:** `rootfs/sysutil/icons/`, with the menus', Finder's and the Editor's icons.
-- **In the kernel:** `images/`, with the message boxes' icons, the computer on the login window and the mouse cursor.
-
-**To do:**
-- **Draw them** in the kit, in the colors in the guide's "In the OS itself", at the sizes the OS uses: mostly 16 × 16 and 32 × 32.
-- **Write them** with `tools/os-icons.mjs`. The kernel's take `out: 'images'`.
-
-**Done when:** a QEMU screenshot (the `run-in-qemu` skill) shows them in the menus, Finder, the Editor and the message boxes.
-
-### 2. There's no text-mode mark
+### 1. There's no text-mode mark
 
 **Problem:** several places draw in VGA text, with 16 colors and code page 437, and the kit has nothing for them:
 - **The bootloader's menu:** `boot/bootloader.s`. It has only about 150 bytes free, so any art there has to be tiny.
@@ -39,13 +27,13 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 **Done when:** the guide has the section, the art is in the kit, and it shows correctly in QEMU's text mode.
 
-### 3. How much of the interface the kit covers
+### 2. How much of the interface the kit covers
 
-**Problem:** the OS's window frames, taskbar, menus and buttons use the brand's colors, and the guide lists which goes where. It also describes the Start button. It says nothing else about the interface: shapes, spacing or icons.
+**Problem:** the OS's window frames, taskbar, menus and buttons use the brand's colors, and the guide lists which goes where. It also describes the Start button and the icons. It says nothing else about the interface: shapes or spacing.
 
 **Decision:** whether the kit covers the interface, or a separate design system does. Either way, say so in the guide's "Outside the kit".
 
-### 4. The OS has no wallpaper
+### 3. The OS has no wallpaper
 
 **Problem:** the kit has a wallpaper, but the OS can't show one. The desktop is a plain color, Desktop Blue, and the old wallpaper code is gone.
 
@@ -53,7 +41,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 **To do, if it should:** add a loader to the OS that keeps pixel art on its grid at any resolution, by scaling by whole numbers and centering, and export the wallpaper in the format it reads. The OS's BMP reader stops at 256 pixels a side.
 
-### 5. Where the name lands in the OS
+### 4. Where the name lands in the OS
 
 **Not a kit change:** this is the map for the fork. These are the places users still see RetrOS's name:
 
@@ -71,7 +59,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## In the guide
 
-### 6. The name in plain text
+### 5. The name in plain text
 
 **Problem:** the guide spells the name in the pixel faces, in Jost and in OgOs Micro. It doesn't cover prose, code or URLs, or say how to pronounce the name.
 
@@ -83,7 +71,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 **Decision:** the pronunciation. The name reads as OG OS, so the options are "oh-gee-oh-ess", "oh-gee-oss" or "og-oss".
 
-### 7. Terms for using the marks
+### 6. Terms for using the marks
 
 **Problem:** the "Powered by OgOs" badge invites other people to put the mark on their pages, but the kit says neither what anyone may do with its marks nor what license its assets are under.
 
@@ -95,7 +83,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Housekeeping
 
-### 8. One asset doesn't match the build
+### 7. One asset doesn't match the build
 
 **Problem:** `assets/patch/round-patch.svg` is an optimized copy, not what `npm run build` writes. Every build rewrites it, so the README's "rebuilds are deterministic" doesn't hold.
 
@@ -105,7 +93,7 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Before going public
 
-### 9. Check that the name is free
+### 8. Check that the name is free
 
 **Problem:** whether OgOs is free hasn't been checked: domains, a GitHub organization, package names, other projects and trademarks.
 
