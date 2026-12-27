@@ -591,13 +591,13 @@ A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on
 
 **Building a program:**
 - **TinyCC on RetrOS:** `exec /bin/tcc.o main.c -o main`, then `exec main`, or `exec /bin/tcc.o -run main.c`.
-- **TinyCC in the builder:** `apps/tcc/bin/i386-retros-tcc main.c -o main`, with the same defaults, finding the library under `rootfs/`.
-- **gcc in the builder:** include `libc/program.mk` and link with its `STDC_*` variables (`libc/retros.ld`).
+- **TinyCC in the builder:** `apps/tcc/bin/i386-ogos-tcc main.c -o main`, with the same defaults, finding the library under `rootfs/`.
+- **gcc in the builder:** include `libc/program.mk` and link with its `STDC_*` variables (`libc/ogos.ld`).
 - **Either way, a program** is a flat binary at `0x1000000`. RetrOS starts it at its first byte, so `crt1.o`'s `_start` comes first, and `.bss` is written into the file as zeros, because RetrOS maps only what's in the file.
 
 **TinyCC** (`apps/tcc`, its `README.md`):
-- **Patches:** upstream's tree in `tinycc/`, with a few, each marked `RetrOS` in the code:
-  - a RetrOS target, which predefines `__retros__`, not `__linux__`;
+- **Patches:** upstream's tree in `tinycc/`, with a few, each marked `OgOs` in the code:
+  - an OgOs target, which predefines `__ogos__`, not `__linux__`;
   - code sorted first;
   - `.bss` in flat binaries;
   - `-run` using TCC's own C library through a generated symbol table, since the program would have no set-up library of its own.

@@ -11,7 +11,7 @@
 ROOT := $(abspath ../..)
 include $(ROOT)/libc/program.mk
 
-TCC := $(ROOT)/apps/tcc/bin/i386-retros-tcc
+TCC := $(ROOT)/apps/tcc/bin/i386-ogos-tcc
 TESTS2 := $(ROOT)/apps/tcc/tinycc/tests/tests2
 OUT := out
 CASES := $(basename $(notdir $(wildcard cases/*.c)))

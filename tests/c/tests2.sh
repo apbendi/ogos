@@ -10,7 +10,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 SRC=$ROOT/apps/tcc/tinycc/tests/tests2
-TCC=$ROOT/apps/tcc/bin/i386-retros-tcc
+TCC=$ROOT/apps/tcc/bin/i386-ogos-tcc
 CONF=$HERE/tests2.conf
 OUT=$HERE/out/tests2
 

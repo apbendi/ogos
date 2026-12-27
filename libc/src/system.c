@@ -1,4 +1,4 @@
-/* sysconf(), realpath(), and what RetrOS can't do yet: mprotect, and replacing a program with exec */
+/* sysconf(), realpath(), and what OgOs can't do yet: mprotect, and replacing a program with exec */
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
@@ -6,7 +6,7 @@
 #include <limits.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
-#include "retros.h"
+#include "ogos.h"
 
 long sysconf(int name)
 {
@@ -23,7 +23,7 @@ long sysconf(int name)
 }
 
 /**
- * The absolute path of path, without "." and ".." or repeated slashes. RetrOS has no links to follow. Like the
+ * The absolute path of path, without "." and ".." or repeated slashes. OgOs has no links to follow. Like the
  * kernel's own normalizing (fs.c), ".." at the root stays at the root. The path must exist.
  */
 char* realpath(const char* restrict path, char* restrict resolved)
@@ -73,7 +73,7 @@ char* realpath(const char* restrict path, char* restrict resolved)
 	return resolved;
 }
 
-/* RetrOS can't make memory read-only or non-executable, so there's nothing to change. tcc -run calls it. */
+/* OgOs can't make memory read-only or non-executable, so there's nothing to change. tcc -run calls it. */
 int mprotect(void* addr, size_t len, int prot)
 {
 	(void)addr;
@@ -82,7 +82,7 @@ int mprotect(void* addr, size_t len, int prot)
 	return 0;
 }
 
-/* RetrOS can't replace a running program with another */
+/* OgOs can't replace a running program with another */
 int execve(const char* path, char* const argv[], char* const envp[])
 {
 	(void)path;

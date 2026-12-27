@@ -1,4 +1,4 @@
-/* stat(), fstat(), lstat() and mkdir(), on RetrOS's stat and mkdir system calls */
+/* stat(), fstat(), lstat() and mkdir(), on OgOs's stat and mkdir system calls */
 #include <features.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -33,16 +33,16 @@ static void __fill_stat(struct stat* st, int is_directory, int read_only, off_t 
 int stat(const char* restrict path, struct stat* restrict st)
 {
 	struct fs_dirent entry;
-	int ret = __retros_ret(__retros_syscall(SYSCALL_STAT, (int)path, (int)&entry, 0));
+	int ret = __ogos_ret(__ogos_syscall(SYSCALL_STAT, (int)path, (int)&entry, 0));
 	if(ret < 0) return -1;
 
 	__fill_stat(st, entry.attributes & FS_ATTR_DIRECTORY, entry.attributes & FS_ATTR_READ_ONLY, entry.size,
-		__retros_time(&entry.written));
+		__ogos_time(&entry.written));
 	st->st_ino = __path_ino(path);
 	return 0;
 }
 
-/* RetrOS has no links */
+/* OgOs has no links */
 int lstat(const char* restrict path, struct stat* restrict st)
 {
 	return stat(path, st);
@@ -59,7 +59,7 @@ int __fstat(int fd, struct stat* st)
 		return 0;
 	}
 
-	struct __retros_fd* kept = __retros_fd(fd);
+	struct __ogos_fd* kept = __ogos_fd(fd);
 	if(kept == 0 || !kept->open){
 		errno = EBADF;
 		return -1;
@@ -81,5 +81,5 @@ weak_alias(__fstat, fstat);
 int mkdir(const char* path, mode_t mode)
 {
 	(void)mode;
-	return __retros_ret(__retros_syscall(SYSCALL_MKDIR, (int)path, 0, 0));
+	return __ogos_ret(__ogos_syscall(SYSCALL_MKDIR, (int)path, 0, 0));
 }

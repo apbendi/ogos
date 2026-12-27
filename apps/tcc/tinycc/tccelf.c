@@ -1861,8 +1861,8 @@ ST_FUNC void tcc_add_runtime(TCCState *s1)
 #endif
         if (lpthread)
             tcc_add_library(s1, "pthread");
-#if TARGETOS_RetrOS
-        /* RetrOS: a tcc -run program uses TCC's own C library, through dlsym (tccrun.c), not a copy of its own */
+#if TARGETOS_OgOs
+        /* OgOs: a tcc -run program uses TCC's own C library, through dlsym (tccrun.c), not a copy of its own */
         if (s1->output_type != TCC_OUTPUT_MEMORY)
 #endif
         tcc_add_library(s1, "c");
@@ -1879,7 +1879,7 @@ ST_FUNC void tcc_add_runtime(TCCState *s1)
 #endif
         if (TCC_LIBTCC1[0]) {
             tcc_add_support(s1, TCC_LIBTCC1);
-#if TARGETOS_RetrOS
+#if TARGETOS_OgOs
             if (s1->output_type != TCC_OUTPUT_MEMORY)
 #endif
             tcc_add_library(s1, "c");
@@ -2310,8 +2310,8 @@ static int sort_sections(TCCState *s1, int *sec_order, struct dyn_inf *d)
                 k = 0x21;
         } else if (s->sh_flags & SHF_EXECINSTR) {
             k = 0x60;
-#if TARGETOS_RetrOS
-            /* RetrOS: a program starts at its first byte, so code comes first, crt1.o's _start leading */
+#if TARGETOS_OgOs
+            /* OgOs: a program starts at its first byte, so code comes first, crt1.o's _start leading */
             k = 0x01;
 #endif
         /* RELRO sections --> */
@@ -2806,8 +2806,8 @@ static int tcc_output_binary(TCCState *s1, FILE *f)
 {
     Section *s;
     int i, offset, size;
-#if TARGETOS_RetrOS
-    /* RetrOS: .bss and the other SHT_NOBITS sections are written as zeros, because RetrOS's program loader maps only
+#if TARGETOS_OgOs
+    /* OgOs: .bss and the other SHT_NOBITS sections are written as zeros, because OgOs's program loader maps only
        what's in the file. They come after every section with contents, and go where their addresses put them. */
     addr_t base = 0;
     int have_base = 0;
@@ -2816,7 +2816,7 @@ static int tcc_output_binary(TCCState *s1, FILE *f)
     offset = 0;
     for(i=1;i<s1->nb_sections;i++) {
         s = s1->sections[i];
-#if TARGETOS_RetrOS
+#if TARGETOS_OgOs
         if ((s->sh_flags & SHF_ALLOC) && !have_base)
             base = s->sh_addr - s->sh_offset, have_base = 1;
         if (s->sh_type == SHT_NOBITS && (s->sh_flags & SHF_ALLOC)) {

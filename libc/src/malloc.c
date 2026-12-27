@@ -1,5 +1,5 @@
 /**
- * malloc, free, calloc and realloc for RetrOS programs.
+ * malloc, free, calloc and realloc for OgOs programs.
  *
  * Memory comes from the kernel's malloc system call. The kernel maps pages for each of its allocations and keeps
  * bookkeeping for each in its own heap, so it's asked rarely, for arenas of at least ARENA_SIZE, and the arenas are
@@ -16,7 +16,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <errno.h>
-#include "retros.h"
+#include "ogos.h"
 
 #define ALIGN 16
 #define ARENA_SIZE (128 * 1024)
@@ -80,12 +80,12 @@ static void __push(struct block* b)
 
 static void* __kernel_alloc(size_t size)
 {
-	return (void*)__retros_syscall(SYSCALL_MALLOC, (int)size, 0, 0);
+	return (void*)__ogos_syscall(SYSCALL_MALLOC, (int)size, 0, 0);
 }
 
 static void __kernel_free(void* p)
 {
-	__retros_syscall(SYSCALL_FREE, (int)p, 0, 0);
+	__ogos_syscall(SYSCALL_FREE, (int)p, 0, 0);
 }
 
 /* The block size for a request of n bytes, or 0 if it's too big to represent */

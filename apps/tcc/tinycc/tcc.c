@@ -203,8 +203,8 @@ static const char version[] =
         " OpenBSD"
 #elif TARGETOS_NetBSD
         " NetBSD"
-#elif TARGETOS_RetrOS /* RetrOS */
-        " RetrOS"
+#elif TARGETOS_OgOs /* OgOs */
+        " OgOs"
 #else
         " Linux"
 #endif

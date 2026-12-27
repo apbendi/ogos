@@ -1,7 +1,7 @@
 /*
- * Programs built on the C library with GNU ld (program.mk): a flat binary at 0x1000000, where RetrOS loads them.
- * RetrOS starts a program at its first byte, so crt1.o's _start, in its own section, comes first. .bss is in the
- * file, as zeros, because RetrOS maps only what's in the file.
+ * Programs built on the C library with GNU ld (program.mk): a flat binary at 0x1000000, where OgOs loads them.
+ * OgOs starts a program at its first byte, so crt1.o's _start, in its own section, comes first. .bss is in the
+ * file, as zeros, because OgOs maps only what's in the file.
  */
 OUTPUT_FORMAT("binary")
 ENTRY(_start)
@@ -10,7 +10,7 @@ SECTIONS
     . = 0x1000000;
 
     .text : {
-        *(.text.retros_entry)
+        *(.text.ogos_entry)
         *(.text .text.*)
     }
 

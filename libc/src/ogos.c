@@ -1,9 +1,9 @@
-/* RetrOS's error codes as errno values, and its clock's time as a time_t (retros.h) */
+/* OgOs's error codes as errno values, and its clock's time as a time_t (ogos.h) */
 #include <errno.h>
 #include <time.h>
-#include "retros.h"
+#include "ogos.h"
 
-int __retros_errno(int error)
+int __ogos_errno(int error)
 {
 	switch(-error){
 	case ERROR_FILE_NOT_FOUND:
@@ -40,10 +40,10 @@ int __retros_errno(int error)
 	}
 }
 
-int __retros_ret(int ret)
+int __ogos_ret(int ret)
 {
 	if(ret >= 0) return ret;
-	errno = __retros_errno(ret);
+	errno = __ogos_errno(ret);
 	return -1;
 }
 
@@ -58,7 +58,7 @@ static long __days_from_civil(int y, int m, int d)
 	return (long)era * 146097 + doe - 719468;
 }
 
-time_t __retros_time(const struct time* t)
+time_t __ogos_time(const struct time* t)
 {
 	/* A centuary of 0 means there's no date, e.g. a file written without a clock */
 	if(t->centuary == 0) return 0;

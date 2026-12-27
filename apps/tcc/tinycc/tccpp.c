@@ -3559,8 +3559,8 @@ static const char * const target_os_defs =
     "__NetBSD__\0"
 # elif TARGETOS_OpenBSD
     "__OpenBSD__\0"
-# elif TARGETOS_RetrOS /* RetrOS: not Linux, and not Unix */
-    "__retros__\0"
+# elif TARGETOS_OgOs /* OgOs: not Linux, and not Unix */
+    "__ogos__\0"
 # else
     "__linux__\0"
     "__linux\0"
@@ -3568,7 +3568,7 @@ static const char * const target_os_defs =
     "__ANDROID__\0"
 #  endif
 # endif
-# if !TARGETOS_RetrOS
+# if !TARGETOS_OgOs
     "__unix__\0"
     "__unix\0"
 # endif

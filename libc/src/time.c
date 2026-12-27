@@ -1,5 +1,5 @@
 /**
- * The clock and sleeping. RetrOS's real-time clock holds local time, and RetrOS has no time zones, so time() is local
+ * The clock and sleeping. OgOs's real-time clock holds local time, and OgOs has no time zones, so time() is local
  * time counted as if it were UTC, and localtime() (musl's, with no TZ) gives it back unchanged. The clock has whole
  * seconds. CLOCK_MONOTONIC is the kernel's clock instead, in milliseconds since boot, for measuring how long something
  * takes.
@@ -8,14 +8,14 @@
 #include <errno.h>
 #include <unistd.h>
 #include <sys/time.h>
-#include "retros.h"
+#include "ogos.h"
 
 time_t time(time_t* out)
 {
 	struct time now;
-	__retros_syscall(SYSCALL_GFX_GET_TIME, (int)&now, 0, 0);
+	__ogos_syscall(SYSCALL_GFX_GET_TIME, (int)&now, 0, 0);
 
-	time_t t = __retros_time(&now);
+	time_t t = __ogos_time(&now);
 	if(out) *out = t;
 	return t;
 }
@@ -28,7 +28,7 @@ int clock_gettime(clockid_t clock, struct timespec* ts)
 		ts->tv_nsec = 0;
 		return 0;
 	case CLOCK_MONOTONIC: {
-		unsigned ms = (unsigned)__retros_syscall(SYSCALL_GET_MS, 0, 0, 0);
+		unsigned ms = (unsigned)__ogos_syscall(SYSCALL_GET_MS, 0, 0, 0);
 		ts->tv_sec = ms / 1000;
 		ts->tv_nsec = (long)(ms % 1000) * 1000000;
 		return 0;
@@ -49,18 +49,18 @@ int gettimeofday(struct timeval* restrict tv, void* restrict tz)
 	return 0;
 }
 
-/* RetrOS doesn't count a program's processor time, so clock() can't tell */
+/* OgOs doesn't count a program's processor time, so clock() can't tell */
 clock_t clock(void)
 {
 	return (clock_t)-1;
 }
 
-/* RetrOS's sleep system call takes milliseconds */
+/* OgOs's sleep system call takes milliseconds */
 static void __sleep_ms(unsigned long ms)
 {
 	while(ms > 0){
 		unsigned long part = ms > 1000000 ? 1000000 : ms;
-		__retros_syscall(SYSCALL_SLEEP, (int)part, 0, 0);
+		__ogos_syscall(SYSCALL_SLEEP, (int)part, 0, 0);
 		ms -= part;
 	}
 }

@@ -8,10 +8,10 @@
 #include "pthread_impl.h"
 #include "libc.h"
 
-/* Every thread of the program shares it: RetrOS has no thread pointer for musl */
-struct pthread __retros_thread;
+/* Every thread of the program shares it: OgOs has no thread pointer for musl */
+struct pthread __ogos_thread;
 
-/* RetrOS has no environment variables yet */
+/* OgOs has no environment variables yet */
 static char* empty_environment[] = { 0 };
 
 extern char** __environ;
@@ -23,7 +23,7 @@ extern weak hidden void (*const __init_array_start)(void), (*const __init_array_
 
 static void __init_thread(void)
 {
-	struct pthread* self = &__retros_thread;
+	struct pthread* self = &__ogos_thread;
 	self->self = self;
 	self->tid = 1;
 	self->detach_state = DT_JOINABLE;
@@ -32,7 +32,7 @@ static void __init_thread(void)
 	self->next = self->prev = self;
 }
 
-_Noreturn void __retros_start_main(int argc, char** argv)
+_Noreturn void __ogos_start_main(int argc, char** argv)
 {
 	__init_thread();
 	__environ = empty_environment;
@@ -50,7 +50,7 @@ _Noreturn void __retros_start_main(int argc, char** argv)
 }
 
 /* A thread's function has returned (crt1.o). Only the thread ends; exit() would end the program. */
-_Noreturn void __retros_thread_exit(void)
+_Noreturn void __ogos_thread_exit(void)
 {
 	_exit(0);
 }

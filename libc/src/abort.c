@@ -1,4 +1,4 @@
-/* abort(): musl's raises SIGABRT, and RetrOS has no signals, so it says so and ends the program */
+/* abort(): musl's raises SIGABRT, and OgOs has no signals, so it says so and ends the program */
 #include <stdlib.h>
 #include <unistd.h>
 

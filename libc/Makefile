@@ -1,9 +1,9 @@
-# RetrOS-32's standard C library (libc/README.md), built with the builder's gcc.
+# OgOs's standard C library (libc/README.md), built with the builder's gcc.
 #
-# libc.a is musl's portable code plus RetrOS's own (src/): startup, system calls, errno support and malloc. arch/
+# libc.a is musl's portable code plus OgOs's own (src/): startup, system calls, errno support and malloc. arch/
 # replaces two of musl's i386 headers by coming first in the include path, so musl's files stay unmodified.
 #
-# It installs what programs need where they'll be on RetrOS's disk: headers in rootfs/usr/include, and libc.a and the
+# It installs what programs need where they'll be on OgOs's disk: headers in rootfs/usr/include, and libc.a and the
 # crt files in rootfs/usr/lib. The cross compiler (apps/tcc) finds them there, and program.mk builds programs with gcc.
 
 ROOT := $(abspath ..)
@@ -25,11 +25,11 @@ LIBC_CFLAGS := -m32 -march=i486 -std=c99 -ffreestanding -nostdinc -fno-pie -fno-
 	-Werror=pointer-arith -Werror=int-conversion -Werror=incompatible-pointer-types
 LIBC_INCLUDES := -I arch -I $(MUSL)/arch/i386 -I $(MUSL)/arch/generic -I $(OBJ)/internal -I $(MUSL)/src/include \
 	-I $(MUSL)/src/internal -I $(GEN) -I $(MUSL)/include
-# RetrOS's own code also sees the kernel's headers for system call numbers and error codes, after musl's
+# OgOs's own code also sees the kernel's headers for system call numbers and error codes, after musl's
 # (-Wno-unused-value: musl's internal headers trip it with arch/syscall_arch.h's constant results)
-RETROS_CFLAGS := -idirafter $(ROOT)/include -DERRORS_CODES_ONLY -Wall -Wextra -Wno-unused-parameter -Wno-unused-value
+OGOS_CFLAGS := -idirafter $(ROOT)/include -DERRORS_CODES_ONLY -Wall -Wextra -Wno-unused-parameter -Wno-unused-value
 
-# stdio without what RetrOS can't do: popen and pclose (no processes to start), and temporary files (no random names
+# stdio without what OgOs can't do: popen and pclose (no processes to start), and temporary files (no random names
 # yet)
 STDIO_LEFT_OUT := popen.c pclose.c tempnam.c tmpfile.c tmpnam.c
 
@@ -57,13 +57,13 @@ MUSL_SRCS := \
 	$(filter-out $(MUSL)/src/fenv/fenv.c,$(wildcard $(MUSL)/src/fenv/*.c)) \
 	$(MUSL)/src/thread/__lock.c
 
-RETROS_SRCS := $(wildcard src/*.c)
+OGOS_SRCS := $(wildcard src/*.c)
 
 # musl's assembly: setjmp and longjmp, and the floating-point environment, which replaces the generic fenv.c
 MUSL_ASM := $(MUSL)/src/setjmp/i386/setjmp.s $(MUSL)/src/setjmp/i386/longjmp.s $(MUSL)/src/fenv/i386/fenv.s
 
 MUSL_OBJS := $(patsubst $(MUSL)/src/%.c,$(OBJ)/musl/%.o,$(MUSL_SRCS)) $(patsubst $(MUSL)/src/%.s,$(OBJ)/musl/%.o,$(MUSL_ASM))
-RETROS_OBJS := $(patsubst src/%.c,$(OBJ)/retros/%.o,$(RETROS_SRCS))
+OGOS_OBJS := $(patsubst src/%.c,$(OBJ)/ogos/%.o,$(OGOS_SRCS))
 CRT_OBJS := $(BUILD_DIR)/crt1.o $(BUILD_DIR)/crti.o $(BUILD_DIR)/crtn.o
 GENH := $(GEN)/bits/alltypes.h $(GEN)/bits/syscall.h $(OBJ)/internal/version.h
 
@@ -84,7 +84,8 @@ $(OBJ)/internal/version.h: $(MUSL)/VERSION
 	$(call make_dir,$(OBJ)/internal)
 	$(QUIET)printf '#define VERSION "%s"\n' "$$(cat $<)" > $@
 
-$(OBJ)/musl/%.o: $(MUSL)/src/%.c $(GENH)
+# arch/'s headers are compiled into musl's objects, which don't track their headers
+$(OBJ)/musl/%.o: $(MUSL)/src/%.c $(GENH) $(wildcard arch/*.h)
 	$(call make_dir,$(dir $@))
 	$(QUIET)$(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES) -c $< -o $@
 	$(QUIET)echo "[libc] cc $<"
@@ -94,9 +95,9 @@ $(OBJ)/musl/%.o: $(MUSL)/src/%.s
 	$(QUIET)$(CC) -m32 -c $< -o $@
 	$(QUIET)echo "[libc] as $<"
 
-$(OBJ)/retros/%.o: src/%.c $(GENH)
+$(OBJ)/ogos/%.o: src/%.c $(GENH)
 	$(call make_dir,$(dir $@))
-	$(QUIET)$(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES) $(RETROS_CFLAGS) $(DEPFLAGS) -c $< -o $@
+	$(QUIET)$(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES) $(OGOS_CFLAGS) $(DEPFLAGS) -c $< -o $@
 	$(QUIET)echo "[libc] cc $<"
 
 $(BUILD_DIR)/%.o: crt/%.s
@@ -104,14 +105,14 @@ $(BUILD_DIR)/%.o: crt/%.s
 	$(QUIET)$(CC) -m32 -c $< -o $@
 	$(QUIET)echo "[libc] as $<"
 
-$(BUILD_DIR)/libc.a: $(MUSL_OBJS) $(RETROS_OBJS)
+$(BUILD_DIR)/libc.a: $(MUSL_OBJS) $(OGOS_OBJS)
 	$(QUIET)$(RM_F) $@
 	$(QUIET)$(AR) rcs $@ $^
 	$(QUIET)echo "[libc] built libc.a"
 
--include $(RETROS_OBJS:.o=.d)
+-include $(OGOS_OBJS:.o=.d)
 
-# What RetrOS's disk gets in /usr/include and /usr/lib, laid out as musl's install-headers lays it out. As with musl,
+# What OgOs's disk gets in /usr/include and /usr/lib, laid out as musl's install-headers lays it out. As with musl,
 # libm.a and the other usual libraries are empty, since libc.a has it all, so -lm and the like still link.
 install: $(BUILD_DIR)/libc.a $(CRT_OBJS)
 	$(call make_dir,$(USR_INCLUDE)/bits)

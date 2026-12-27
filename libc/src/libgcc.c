@@ -1,7 +1,7 @@
 /**
  * GCC helpers for 64-bit division that TCC's runtime library, libtcc1.a, doesn't have. GCC calls them for code that
  * needs a quotient and a remainder, like lldiv(). GCC-built programs also have libgcc.a, but programs that TCC links
- * on RetrOS get them only here.
+ * on OgOs get them only here.
  *
  * They call __divdi3 and __udivdi3, which both libgcc.a and libtcc1.a have, by name: written as a division and a
  * remainder, GCC recognizes the pattern and compiles each into a call to itself.

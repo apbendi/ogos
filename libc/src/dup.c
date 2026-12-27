@@ -1,4 +1,4 @@
-/* musl's freopen() keeps the stream's descriptor number with __dup3(). RetrOS can't duplicate a descriptor, so
+/* musl's freopen() keeps the stream's descriptor number with __dup3(). OgOs can't duplicate a descriptor, so
  * freopen() with a new path fails cleanly, with ENOSYS. */
 #include <errno.h>
 
