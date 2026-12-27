@@ -1,4 +1,4 @@
-# Shared helpers and defaults used by RetrOS-32 Makefiles.
+# Shared helpers and defaults used by OgOs Makefiles.
 
 # Keep recursive make output compact.
 MAKEFLAGS += --no-print-directory

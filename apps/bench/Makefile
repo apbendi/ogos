@@ -1,4 +1,4 @@
-# Benchmarks for repeatable performance tests, in standard C on RetrOS's C library (libc/program.mk), installed as
+# Benchmarks for repeatable performance tests, in standard C on OgOs's C library (libc/program.mk), installed as
 # /bin/cpubench.o and /bin/iobench.o. Each does the same work every run and prints how long it took.
 
 ROOT := $(abspath ../..)

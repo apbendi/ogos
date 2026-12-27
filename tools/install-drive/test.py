@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Checks the install drive, out/install-drive.img, in QEMU: boots it, installs RetrOS with it onto a virtual internal
+Checks the install drive, out/install-drive.img, in QEMU: boots it, installs OgOs with it onto a virtual internal
 drive, and checks that drive afterwards (README.md, "Checking a drive in QEMU").
 
 QEMU's PC boots in legacy BIOS mode, from the install drive attached by USB. The internal drive is an IDE drive with
@@ -188,26 +188,26 @@ def main():
         serial.wait(r"root@\S+ [^\n]*# $", 900, "shell prompt on the serial console")
         print(f"test: SystemRescue's shell is up, after {time.time() - start:.0f} s")
 
-        # As someone at the PC would: the first command, Up brings back the one retros.yaml puts in the history
+        # As someone at the PC would: the first command, Up brings back the one ogos.yaml puts in the history
         serial.send("\x1b[A\r")
-        drive = serial.wait(r"Type (\S+) to go ahead|install-retros: .*", 120,
-                            "confirmation prompt from install-retros.sh, brought back with Up")
+        drive = serial.wait(r"Type (\S+) to go ahead|install-ogos: .*", 120,
+                            "confirmation prompt from install-ogos.sh, brought back with Up")
         if not drive.group(1):
-            sys.exit(f"test: install-retros.sh stopped: {drive.group(0)}")
+            sys.exit(f"test: install-ogos.sh stopped: {drive.group(0)}")
         if drive.group(1) != "sda":
-            sys.exit(f"test: install-retros.sh picked {drive.group(1)}, not sda, the internal drive")
+            sys.exit(f"test: install-ogos.sh picked {drive.group(1)}, not sda, the internal drive")
         serial.send("sda\n")
-        result = serial.wait(r"RetrOS is on /dev/sda, and it matches the image|install-retros: .*", 600,
-                             "result from install-retros.sh")
-        if result.group(0).startswith("install-retros:"):
-            sys.exit(f"test: install-retros.sh failed: {result.group(0)}")
-        print(f"test: install-retros.sh wrote the image, after {time.time() - start:.0f} s")
+        result = serial.wait(r"OgOs is on /dev/sda, and it matches the image|install-ogos: .*", 600,
+                             "result from install-ogos.sh")
+        if result.group(0).startswith("install-ogos:"):
+            sys.exit(f"test: install-ogos.sh failed: {result.group(0)}")
+        print(f"test: install-ogos.sh wrote the image, after {time.time() - start:.0f} s")
 
         # What the test checks the internal drive against
-        serial.send("stat -c 'SIZE %s' /run/archiso/bootmnt/RetrOS-32-debug.img; "
-                    "sha256sum /run/archiso/bootmnt/RetrOS-32-debug.img\n")
-        size = int(serial.wait(r"SIZE (\d+)", 60, "size of the RetrOS image on the drive").group(1))
-        digest = serial.wait(r"([0-9a-f]{64})  /run", 120, "checksum of the RetrOS image").group(1)
+        serial.send("stat -c 'SIZE %s' /run/archiso/bootmnt/ogos-debug.img; "
+                    "sha256sum /run/archiso/bootmnt/ogos-debug.img\n")
+        size = int(serial.wait(r"SIZE (\d+)", 60, "size of the OgOs image on the drive").group(1))
+        digest = serial.wait(r"([0-9a-f]{64})  /run", 120, "checksum of the OgOs image").group(1)
 
         serial.send("poweroff\n")
         try:
@@ -224,13 +224,13 @@ def main():
         written = f.read(size)
     failures = []
     if hashlib.sha256(written).hexdigest() != digest:
-        failures.append("the internal drive doesn't start with the RetrOS image")
+        failures.append("the internal drive doesn't start with the OgOs image")
     if has_backup_gpt(internal):
         failures.append("the GPT's copy at the internal drive's end is still there")
     for failure in failures:
         print(f"test: FAILED: {failure}")
     if not failures:
-        print("test: passed. The internal drive starts with the RetrOS image, and the old GPT is gone")
+        print("test: passed. The internal drive starts with the OgOs image, and the old GPT is gone")
     if not args.keep:
         shutil.rmtree(TEST_DIR, ignore_errors=True)
     sys.exit(1 if failures else 0)

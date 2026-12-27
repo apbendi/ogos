@@ -19,7 +19,7 @@ docker compose run --rm --entrypoint tests/fs/run.sh builder -v           # with
 ```
 
 - **It rebuilds `fs/` and `fstool` first,** so it always tests the current source.
-- **Some cases use `RetrOS-32-debug.img`:** `read.real-image`, `read.dotdot` and `write.real-image`. They fail with `setup` if there's no image. Run `docker compose up` first.
+- **Some cases use `ogos-debug.img`:** `read.real-image`, `read.dotdot` and `write.real-image`. They fail with `setup` if there's no image. Run `docker compose up` first.
 - **What it covers:** formatting; reading and writing whole files, in pieces, at an offset, appending and truncating; full directories and disks; delete, mkdir, rmdir, rename, moves and touch; long names with spaces; relative paths; and disks made other ways: partitioned, FAT12 (the virtual disk's size), and with a 16-entry root directory. `fsck.fat` also reports the two FAT copies differing, so every case checks they stay the same. Every operation that works has to end with a flush of the disk, `write.flushes` checks a write flushes once, not once per sector, and `write.flush-fails` that a failed flush fails the operation (#219).
 
 ## Reading the results
@@ -44,7 +44,7 @@ Each line of output is a case's name, then `pass`, or `fail:` and the checks tha
 - **Changed results:** `<- was ...` marks a result that differs from `tests/fs/expected.txt`, and the run exits non-zero. `-v` isn't needed to see why: changed results always print their details.
 - **What a failing case leaves:** `tests/fs/out/CASE/` has:
   - `notes.txt`;
-  - the trees that were compared (`tree-M-mtools`, `tree-R-mtools`, `tree-R-retros`);
+  - the trees that were compared (`tree-M-mtools`, `tree-R-mtools`, `tree-R-ogos`);
   - fsck's findings from before.
 
   `-k` keeps every case's files, plus its `R.img` and `M.img`.
@@ -78,7 +78,7 @@ add write.grow "RetrOS replaces a file with a longer one" write_grow
 
   | Name | What it is |
   |---|---|
-  | `real` | `RetrOS-32-debug.img` |
+  | `real` | `ogos-debug.img` |
   | `fresh` | 32 MB, formatted by RetrOS |
   | `small` | 3 MB, formatted by RetrOS |
   | `virtual` | 1 MB, formatted by RetrOS, like `login`'s virtual disk |

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Host tests for RetrOS's images: lib/bmp.c, the reader the kernel and apps use, and bmptool (tools/bmp.c), both
+# Host tests for OgOs's images: lib/bmp.c, the reader the kernel and apps use, and bmptool (tools/bmp.c), both
 # built here with the host's compiler, under AddressSanitizer. Run from anywhere:
 #   tests/images/run.sh
 # Its build goes in tests/images/out, never bin/, which has to hold the build container's binaries (AGENTS.md).

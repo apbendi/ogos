@@ -10,7 +10,7 @@ LDFLAGS := $(ARCH_LDFLAGS)
 
 # fs.c, the file layer
 FSCORE := $(BUILD_DIR)/fs.o
-# FatFs, vendored in fatfs/ (see fatfs/README.md), with fatfs_port.c, the functions it calls into RetrOS, and
+# FatFs, vendored in fatfs/ (see fatfs/README.md), with fatfs_port.c, the functions it calls into OgOs, and
 # fatfs_iface.c, the file system operations on top of it
 FATFSOBJS := $(addprefix $(BUILD_DIR)/fatfs/,ff.o ffunicode.o) $(addprefix $(BUILD_DIR)/,fatfs_port.o fatfs_iface.o)
 FSOBJS := $(FSCORE) $(FATFSOBJS)

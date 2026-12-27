@@ -1,6 +1,6 @@
 /**
  * @file bmp.c
- * @brief bmptool, a host tool for RetrOS's images.
+ * @brief bmptool, a host tool for OgOs's images.
  *
  * The format: an 8-bit, uncompressed BMP whose color table is the standard VGA palette (lib/palette.c), except entry
  * 255, the transparent color (COLOR_TRANSPARENT), which is magenta so an image editor shows it, and the palette's own
@@ -10,7 +10,7 @@
  *   bmptool raw2bmp WIDTH HEIGHT IN.raw OUT.bmp   palette indexes, row by row from the top left, to a BMP
  *   bmptool bmp2raw IN.bmp OUT.raw                a BMP's palette indexes, the same way; prints its size
  *   bmptool bmp2c OUT.c OUT.h IN.bmp...           C arrays for images built into the kernel, named after the files
- *   bmptool check IN.bmp...                       whether RetrOS can read each file, and whether its colors are
+ *   bmptool check IN.bmp...                       whether OgOs can read each file, and whether its colors are
  *                                                 the palette's or have to be mapped to it
  *   bmptool import IN.bmp OUT.bmp                 any image editor's BMP, 24- or 32-bit or 8-bit, in the format:
  *                                                 each pixel the palette's nearest color, and transparent where
@@ -177,7 +177,7 @@ static uint8_t* bmp_encode(const struct raw_image* image, long* size)
     return bmp;
 }
 
-/* Why a file bmp_parse refused isn't one RetrOS reads, from the fields most often wrong */
+/* Why a file bmp_parse refused isn't one OgOs reads, from the fields most often wrong */
 static void explain(const char* path, const uint8_t* data, long size)
 {
     if (size < BMP_FILE_HEADER + BMP_INFO_HEADER || data[0] != 'B' || data[1] != 'M') {

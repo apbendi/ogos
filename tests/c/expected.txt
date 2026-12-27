@@ -44,7 +44,7 @@ tests2.07_function pass
 tests2.08_while pass
 tests2.09_do_while pass
 tests2.100_c99array-decls pass
-tests2.101_cleanup skip: needs about 256 KB of stack, and RetrOS gives a program 64 KB (#115)
+tests2.101_cleanup skip: needs about 256 KB of stack, and OgOs gives a program 64 KB (#115)
 tests2.102_alignas pass
 tests2.103_implicit_memmove pass
 tests2.104_inline pass
@@ -56,14 +56,14 @@ tests2.109_float_struct_calling pass
 tests2.10_pointer pass
 tests2.110_average pass
 tests2.111_conversion pass
-tests2.112_backtrace skip: needs backtraces, which RetrOS's TCC is built without
+tests2.112_backtrace skip: needs backtraces, which OgOs's TCC is built without
 tests2.113_btdll skip: needs backtraces and shared libraries
 tests2.114_bound_signal skip: needs bounds checking, signals and fork
-tests2.115_bound_setjmp skip: needs bounds checking, which RetrOS's TCC is built without
-tests2.116_bound_setjmp2 skip: needs bounds checking, which RetrOS's TCC is built without
-tests2.117_builtins skip: needs bounds checking, which RetrOS's TCC is built without
+tests2.115_bound_setjmp skip: needs bounds checking, which OgOs's TCC is built without
+tests2.116_bound_setjmp2 skip: needs bounds checking, which OgOs's TCC is built without
+tests2.117_builtins skip: needs bounds checking, which OgOs's TCC is built without
 tests2.118_switch pass
-tests2.119_random_stuff skip: needs over 512 KB of stack for a 256 KB struct passed by value, and RetrOS gives 64 KB (#115)
+tests2.119_random_stuff skip: needs over 512 KB of stack for a 256 KB struct passed by value, and OgOs gives 64 KB (#115)
 tests2.11_precedence pass
 tests2.120_alias pass
 tests2.121_struct_return pass
@@ -71,14 +71,14 @@ tests2.122_vla_reuse pass
 tests2.123_vla_bug pass
 tests2.124_atomic_counter skip: needs threads
 tests2.125_atomic_misc skip: -dt runs code snippets with tcc -run, which a cross compiler can't
-tests2.126_bound_global skip: needs bounds checking, which RetrOS's TCC is built without
+tests2.126_bound_global skip: needs bounds checking, which OgOs's TCC is built without
 tests2.127_asm_goto pass
 tests2.128_run_atexit skip: -dt runs code snippets with tcc -run, which a cross compiler can't
 tests2.129_scopes pass
 tests2.12_hashdefine pass
 tests2.130_large_argument pass
 tests2.131_return_struct_in_reg pass
-tests2.132_bound_test skip: needs bounds checking, which RetrOS's TCC is built without
+tests2.132_bound_test skip: needs bounds checking, which OgOs's TCC is built without
 tests2.133_old_func pass
 tests2.134_double_to_signed pass
 tests2.135_func_arg_struct_compare pass

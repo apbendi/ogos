@@ -80,7 +80,7 @@ Build inside the Docker image (Debian 12 with `gcc-multilib`):
 docker compose up
 ```
 
-- **What it runs:** `make img` in a container, with the repo mounted at `/RetrOS-32`. It compiles the kernel, libraries and apps, generates `rootfs/sysutil/symbols.map`, builds `RetrOS-32-debug.img` with `tools/build.c`, and copies `rootfs/` into it through a Linux `vfat` mount, long names included.
+- **What it runs:** `make img` in a container, with the repo mounted at `/ogos`. It compiles the kernel, libraries and apps, generates `rootfs/sysutil/symbols.map`, builds `ogos-debug.img` with `tools/build.c`, and copies `rootfs/` into it through a Linux `vfat` mount, long names included.
   - **The C library and TinyCC:** `make img` builds `libc/` first, then `apps/`, which builds `apps/tcc`: TinyCC's cross compiler, which runs in the container, and `/bin/tcc.o`, both linked against the C library.
 - **Incremental builds are reliable:**
   - Objects track header dependencies (`-MMD -MP`), and the kernel always relinks.
@@ -97,7 +97,7 @@ docker compose up
 Run on the host. This needs `qemu-system-i386`.
 
 ```
-make qemu                      # boots RetrOS-32-debug.img
+make qemu                      # boots ogos-debug.img
 HOSTFWD_PORT=8081 make qemu    # if port 8080 is taken (the default forward to the guest's port 80)
 ```
 

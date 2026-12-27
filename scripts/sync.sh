@@ -22,4 +22,4 @@ sudo cp -vvv -r rootfs/* ./mnt/
 # Unmount the mounted directory
 sudo umount ./mnt
 
-echo "RetrOS image operations completed successfully."
+echo "OgOs image operations completed successfully."

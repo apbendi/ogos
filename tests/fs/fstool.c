@@ -1,9 +1,9 @@
 /**
  * @file fstool.c
- * @brief Runs RetrOS's own file system code on a disk image file, one operation per run.
+ * @brief Runs OgOs's own file system code on a disk image file, one operation per run.
  *
  * It links the objects the kernel is built from, bin/fs.o (the file layer) and bin/fatfs.o (FatFs), with host.c's
- * stand-ins for the kernel functions they call. tests/fs/run.sh uses it to check RetrOS against mtools and fsck.fat.
+ * stand-ins for the kernel functions they call. tests/fs/run.sh uses it to check OgOs against mtools and fsck.fat.
  *
  *   fstool IMAGE format [RESERVED]       format the image with fs_format, as login does for the virtual disk
  *   fstool IMAGE tree                    every directory and file: "D /PATH" and "F SIZE /PATH"
@@ -236,7 +236,7 @@ int main(int argc, char* argv[])
     fstool_disk_blocks = ftell(fstool_disk) / 512;
 
     if(strcmp(op, "format") == 0){
-        int ret = fs_format("RETROS", arg != NULL ? atoi(arg) : 4);
+        int ret = fs_format("OGOS", arg != NULL ? atoi(arg) : 4);
         return finish(ret == 0 ? 0 : failed("fs_format", ret));
     }
 

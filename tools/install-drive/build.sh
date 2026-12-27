@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # Builds tools/install-drive/out/install-drive.img: a USB drive image that boots SystemRescue in legacy BIOS mode
-# from an ordinary FAT32 partition, with install-retros.sh and, if it's been built, RetrOS-32-debug.img on it.
+# from an ordinary FAT32 partition, with install-ogos.sh and, if it's been built, ogos-debug.img on it.
 # Runs in the container docker-compose.yml's install-drive service gives it (README.md).
 #
 # The drive, from its first sector:
@@ -22,9 +22,9 @@ ISO=systemrescue-$SYSRESCUE_VERSION-amd64.iso
 ISO_URL=https://fastly-cdn.system-rescue.org/releases/$SYSRESCUE_VERSION/$ISO
 SIG_URL=https://www.system-rescue.org/releases/$SYSRESCUE_VERSION/$ISO.asc
 KEY_URL=https://www.system-rescue.org/security/signing-keys/$SYSRESCUE_KEY
-RETROS_IMAGE=$ROOT/RetrOS-32-debug.img
+OGOS_IMAGE=$ROOT/ogos-debug.img
 
-# Free space on the partition beyond SystemRescue, for RetrOS images
+# Free space on the partition beyond SystemRescue, for OgOs images
 ROOM_MB=512
 
 say() { echo "install-drive: $*"; }
@@ -92,14 +92,14 @@ for MODULE in "$SYSLINUX_DIR"/*.c32; do
 	cp "/usr/lib/syslinux/modules/bios/$NAME" "$MODULE"
 done
 
-cp "$HERE/install-retros.sh" "$FILES/"
-cp "$HERE/retros.yaml" "$FILES/sysrescue.d/900-retros.yaml"
-if [ -f "$RETROS_IMAGE" ]; then
-	# -p keeps when it was built, which install-retros.sh shows
-	cp -p "$RETROS_IMAGE" "$FILES/"
-	RETROS_NOTE="with RetrOS-32-debug.img from $(date -u -r "$RETROS_IMAGE" '+%Y-%m-%d %H:%M') UTC"
+cp "$HERE/install-ogos.sh" "$FILES/"
+cp "$HERE/ogos.yaml" "$FILES/sysrescue.d/900-ogos.yaml"
+if [ -f "$OGOS_IMAGE" ]; then
+	# -p keeps when it was built, which install-ogos.sh shows
+	cp -p "$OGOS_IMAGE" "$FILES/"
+	OGOS_NOTE="with ogos-debug.img from $(date -u -r "$OGOS_IMAGE" '+%Y-%m-%d %H:%M') UTC"
 else
-	RETROS_NOTE="without a RetrOS image: there's no RetrOS-32-debug.img to copy. Build it, then copy it onto the drive"
+	OGOS_NOTE="without an OgOs image: there's no ogos-debug.img to copy. Build it, then copy it onto the drive"
 fi
 
 say "Making the FAT32 partition, $LABEL"
@@ -124,4 +124,4 @@ dd if=/usr/lib/syslinux/mbr/mbr.bin of="$DRIVE" bs=440 count=1 conv=notrunc stat
 dd if="$PART" of="$DRIVE" bs=1M seek=1 conv=notrunc status=none
 
 say "Done: tools/install-drive/out/install-drive.img, $((PART_MB + 1)) MB, SystemRescue $SYSRESCUE_VERSION,"
-say "$RETROS_NOTE."
+say "$OGOS_NOTE."

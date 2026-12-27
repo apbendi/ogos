@@ -1,5 +1,5 @@
 /* Calendar conversions of fixed times, strftime, the environment, sysconf and realpath. Nothing here depends on
- * the actual time or directory, so it's the same on Linux and RetrOS. */
+ * the actual time or directory, so it's the same on Linux and OgOs. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,13 +42,13 @@ int main(void)
 	printf("asctime %s", asctime(&tm));
 	printf("difftime %g\n", difftime(100, 40));
 
-	printf("getenv unset %d\n", getenv("RETROS_TEST_VARIABLE") == 0);
-	setenv("RETROS_TEST_VARIABLE", "one", 1);
-	printf("getenv %s\n", getenv("RETROS_TEST_VARIABLE"));
-	setenv("RETROS_TEST_VARIABLE", "two", 0);
-	printf("setenv without overwrite %s\n", getenv("RETROS_TEST_VARIABLE"));
-	unsetenv("RETROS_TEST_VARIABLE");
-	printf("unsetenv %d\n", getenv("RETROS_TEST_VARIABLE") == 0);
+	printf("getenv unset %d\n", getenv("OGOS_TEST_VARIABLE") == 0);
+	setenv("OGOS_TEST_VARIABLE", "one", 1);
+	printf("getenv %s\n", getenv("OGOS_TEST_VARIABLE"));
+	setenv("OGOS_TEST_VARIABLE", "two", 0);
+	printf("setenv without overwrite %s\n", getenv("OGOS_TEST_VARIABLE"));
+	unsetenv("OGOS_TEST_VARIABLE");
+	printf("unsetenv %d\n", getenv("OGOS_TEST_VARIABLE") == 0);
 
 	printf("page size %ld\n", sysconf(_SC_PAGESIZE));
 

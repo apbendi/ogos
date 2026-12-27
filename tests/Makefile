@@ -17,16 +17,16 @@ bin:
 	$(call make_dir,$(BUILD_DIR))
 
 mem_test: bin mem_test.c
-	$(QUIET)$(CC) mem_test.c -D__MEM_TEST ../bin/bitmap.o ../bin/kmem.o -D__RetrOS32MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -o $(BUILD_DIR)/mem_test.o
+	$(QUIET)$(CC) mem_test.c -D__MEM_TEST ../bin/bitmap.o ../bin/kmem.o -D__OGOS_MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -o $(BUILD_DIR)/mem_test.o
 
 pcb_test: bin pcb_test.c
-	$(QUIET)$(CC) pcb_test.c ../bin/bitmap.o ../bin/pcb_queue.o -D__RetrOS32MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -o $(BUILD_DIR)/pcb_test.o
+	$(QUIET)$(CC) pcb_test.c ../bin/bitmap.o ../bin/pcb_queue.o -D__OGOS_MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -o $(BUILD_DIR)/pcb_test.o
 
 net_test: bin net_test.c
-	$(QUIET)$(CC) net_test.c ../bin/rbuffer.o -D__RetrOS32MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -D__KERNEL -o $(BUILD_DIR)/net_test.o
+	$(QUIET)$(CC) net_test.c ../bin/rbuffer.o -D__OGOS_MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -D__KERNEL -o $(BUILD_DIR)/net_test.o
 
 http_test: bin http_test.c
-	$(QUIET)$(CC) http_test.c ../lib/http.c -D__RetrOS32MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -o $(BUILD_DIR)/http_test.o
+	$(QUIET)$(CC) http_test.c ../lib/http.c -D__OGOS_MOCK $(MOCK) $(TEST_INCLUDES) $(COMMON_FLAGS) -o $(BUILD_DIR)/http_test.o
 
 run:
 	$(BUILD_DIR)/mem_test.o

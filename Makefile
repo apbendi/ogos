@@ -193,7 +193,7 @@ docker:
 vdi: clean docker
 	qemu-img convert -f raw -O vdi boot.img boot.vdi
 
-QEMU_CMD = $(QEMU) $(QEMU_OPS) -drive file=RetrOS-32-debug.img,format=raw,index=0,media=disk
+QEMU_CMD = $(QEMU) $(QEMU_OPS) -drive file=ogos-debug.img,format=raw,index=0,media=disk
 
 QEMU_HEADLESS_CMD = $(QEMU_CMD) -display none
 
@@ -206,20 +206,20 @@ qemu-headless:
 
 sync:
 	mkdir -p mnt
-	sudo mount -o shortname=winnt RetrOS-32-debug.img ./mnt
+	sudo mount -o shortname=winnt ogos-debug.img ./mnt
 	sudo cp -r ./rootfs/* ./mnt/
 	sudo umount ./mnt
 	@echo "Finished syncing."
 
 rsync:
 	mkdir -p mnt
-	sudo mount -o shortname=winnt RetrOS-32-debug.img ./mnt
+	sudo mount -o shortname=winnt ogos-debug.img ./mnt
 	sudo rsync -av --update ./rootfs/ ./mnt/
 	sudo umount ./mnt
 	@echo "Finished rsyncing."
 
 mount:
-	sudo mount -o shortname=winnt RetrOS-32-debug.img ./mnt
+	sudo mount -o shortname=winnt ogos-debug.img ./mnt
 
 run: img qemu
 

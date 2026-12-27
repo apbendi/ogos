@@ -4,17 +4,18 @@ services:
     build: .
     platform: linux/amd64
     volumes:
-      - ./:/RetrOS-32
+      - ./:/ogos
+    working_dir: /ogos
     entrypoint: make
     command: img
     privileged: true
   install-drive:
-    # A USB drive image that installs RetrOS-32 on a PC's internal drive: tools/install-drive/README.md.
+    # A USB drive image that installs OgOs on a PC's internal drive: tools/install-drive/README.md.
     # The profile keeps "docker compose up" from running it; "docker compose run --rm install-drive" does.
     profiles: ["install-drive"]
     build: tools/install-drive
     platform: linux/amd64
     volumes:
-      - ./:/RetrOS-32
-    working_dir: /RetrOS-32
+      - ./:/ogos
+    working_dir: /ogos
     entrypoint: tools/install-drive/build.sh

@@ -70,7 +70,7 @@ tests/c/out/
 
 __pycache__/
 
-RetrOS-32-debug.img
+ogos-debug.img
 
 rootfs/symbols.map
 rootfs/sysutil/symbols.map

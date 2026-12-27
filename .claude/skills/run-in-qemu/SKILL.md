@@ -9,9 +9,9 @@ description: Use to boot RetrOS-32 in QEMU without a display and check a change 
 
 ## Before you start
 
-- **Build first:** `docker compose up` makes `RetrOS-32-debug.img`. Check the build output before booting.
+- **Build first:** `docker compose up` makes `ogos-debug.img`. Check the build output before booting.
 - **Your files:** `qctl.py start` boots a *copy* of the image, `.qemu/disk.img`, so the real image is never locked or changed. The serial log, QEMU's own debug log and screenshots also go in `.qemu/` (git-ignored).
-- **One at a time:** the script uses fixed local ports: monitor 45454, gdb 1234, and the guest's port 80 at 18080. If one is taken, set `RETROS_QEMU_MONITOR_PORT`, `RETROS_QEMU_GDB_PORT` or `RETROS_QEMU_HTTP_PORT`. It doesn't conflict with the human's `make qemu`.
+- **One at a time:** the script uses fixed local ports: monitor 45454, gdb 1234, and the guest's port 80 at 18080. If one is taken, set `OGOS_QEMU_MONITOR_PORT`, `OGOS_QEMU_GDB_PORT` or `OGOS_QEMU_HTTP_PORT`. It doesn't conflict with the human's `make qemu`.
 - **Stop when you're done:** `qctl.py stop`.
 
 ## A session
@@ -114,7 +114,7 @@ done
 
 ```
 $Q start --gdb
-lldb --batch -o "target create --arch i386 bin/symbols" -o "settings set target.source-map /RetrOS-32 $PWD" \
+lldb --batch -o "target create --arch i386 bin/symbols" -o "settings set target.source-map /ogos $PWD" \
      -o "gdb-remote localhost:1234" -o "breakpoint set -f cmds.c -l 130" -o "process continue" \
      -o "frame variable" -o "p *fs" -o "process detach" > .qemu/lldb.out 2>&1 &
 $Q pick 1024          # boots; it also notices if lldb stops the VM during boot
@@ -123,7 +123,7 @@ cat .qemu/lldb.out
 ```
 
 - **`bin/symbols` has debug info:** the kernel's C is compiled with `-g`, so lldb knows source lines, types and variables. Apps have none.
-  - **`source-map`:** the build runs in the container, where the repo is `/RetrOS-32`. This setting points lldb at your checkout, so it can show the source.
+  - **`source-map`:** the build runs in the container, where the repo is `/ogos`. This setting points lldb at your checkout, so it can show the source.
   - **Breakpoints:** by function (`-n kernel`), address (`-a 0x10000` is the kernel's first instruction) or source line (`-f cmds.c -l 130`).
   - **At a stop:** `frame variable` lists the arguments and locals, and `p *fs` or `p fs->ops->list` follow pointers. Locals the optimizer dropped show as `<unavailable>`.
   - To stop at a moment you choose after boot, break on `wm_log_windows` and press F12 (`$Q key f12`).

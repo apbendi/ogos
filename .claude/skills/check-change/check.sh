@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Syntax-check RetrOS-32 sources with clang, using the flags the build compiles them with, and
+# Syntax-check OgOs sources with clang, using the flags the build compiles them with, and
 # report only diagnostics that HEAD's version of the same file doesn't have. For files under
 # apps/, also report runtime-library helpers (libgcc) the object would need, since apps don't
 # link libgcc.

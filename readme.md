@@ -226,7 +226,7 @@ To run RetrOS-32:
    mouse_type = ps2
 
    [Hard disks]
-   hdd_01_fn = /full/path/to/RetrOS-32/RetrOS-32-debug.img
+   hdd_01_fn = /full/path/to/RetrOS-32/ogos-debug.img
    hdd_01_ide_channel = 0:0
    hdd_01_parameters = 63, 16, 66, 0, ide
    hdd_01_speed = ramdisk

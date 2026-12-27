@@ -31,7 +31,7 @@ tests/c/run.py --native        # also compile everything on RetrOS with /bin/tcc
 ```
 
 - **What it builds,** in one builder container: `make img`, then `make -C tests/c`.
-  - `tests/c/Makefile` builds `out/linux/`, `out/expected/` and `out/retros/`.
+  - `tests/c/Makefile` builds `out/linux/`, `out/expected/` and `out/ogos/`.
   - It puts the RetrOS programs and the case sources into `/t` on a copy of the image, `out/test.img`.
 - **Then on the host:** `qctl.py` boots `out/test.img` (`qctl.py start --image ...`). For each program, it types `exec /t/NAME-VARIANT` in `/t` and waits for the kernel's `exec_cmd(): Finished exec` log line. It then takes the program's `term[/t/NAME-VARIANT]:` lines from the serial log.
 - **A hang or a panic** restarts QEMU, and the run carries on. Each QEMU session's serial log is kept, as `out/serial-1.log` and so on.

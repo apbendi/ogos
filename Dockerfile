@@ -19,4 +19,4 @@ RUN apt-get update                      && \
 #    apt-get install -y qemu-system-i386 && \
 #    apt-get install -y qemu-utils
 
-WORKDIR /RetrOS-32
+WORKDIR /ogos

@@ -1,12 +1,12 @@
 {
-	"name": "RetrOS-32 Development",
+	"name": "OgOs Development",
 	"build": {
 		"dockerfile": "Dockerfile",
 		"context": ".."
 	},
 	// Set the working directory
-	"workspaceFolder": "/RetrOS-32",
-	"workspaceMount": "source=${localWorkspaceFolder},target=/RetrOS-32,type=bind",
+	"workspaceFolder": "/ogos",
+	"workspaceMount": "source=${localWorkspaceFolder},target=/ogos,type=bind",
 	// Run as root to allow privileged operations needed for building
 	"remoteUser": "root",
 	"containerEnv": {
@@ -56,7 +56,7 @@
 		"source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
 	],
 	// Post-create command to set up the environment
-	"postCreateCommand": "echo 'RetrOS-32 dev container ready! Run make compile && make img to build.'",
+	"postCreateCommand": "echo 'OgOs dev container ready! Run make compile && make img to build.'",
 	// Keep container running
 	"overrideCommand": true
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks RetrOS's FAT16 code against mtools and fsck.fat. Run it in the Docker builder, from the repo root:
+# Checks OgOs's FAT16 code against mtools and fsck.fat. Run it in the Docker builder, from the repo root:
 #
 #   docker compose run --rm --entrypoint tests/fs/run.sh builder [-k] [-v] [PATTERN...]
 #
@@ -7,16 +7,16 @@
 # findings in tests/fs/out/CASE/; -k keeps every case's, with its R and M images. -v shows the details of every
 # failure, not only of results that changed.
 #
-# Each case starts two copies of the same image: R, which RetrOS's code (fstool) changes, and M, which mtools
+# Each case starts two copies of the same image: R, which OgOs's code (fstool) changes, and M, which mtools
 # changes the same way. Then it checks, as the case asks:
-#   fsck   fsck.fat finds no problems in R that weren't there before RetrOS touched it
+#   fsck   fsck.fat finds no problems in R that weren't there before OgOs touched it
 #   same   mtools reads R and M the same: every path, size and file content
-#   reads  RetrOS reads R the same as mtools reads M
+#   reads  OgOs reads R the same as mtools reads M
 #   tool   fstool saw no read or write outside the disk and no write past a kernel allocation, and an operation
 #          that worked left no sectors written after the last flush (#219)
 #   lock   fstool saw no lock released that wasn't held (#38), kept apart since every new cluster does it today
-#   op     RetrOS's operations succeeded, or failed when they should have
-#   mount  RetrOS mounted the image
+#   op     OgOs's operations succeeded, or failed when they should have
+#   mount  OgOs mounted the image
 # The results go to tests/fs/out/results.txt, one line per case with the checks that failed, and are compared
 # with tests/fs/expected.txt.
 set -u
@@ -58,11 +58,11 @@ base_image() {
     if [ ! -f "$img" ]; then
         case $1 in
             real)           # The image make img builds: bootloader, kernel and rootfs/
-                [ -f "$ROOT/RetrOS-32-debug.img" ] || return 1
-                cp "$ROOT/RetrOS-32-debug.img" "$img" ;;
-            fresh)          # 32 MB formatted by RetrOS, as login formats the virtual disk
+                [ -f "$ROOT/ogos-debug.img" ] || return 1
+                cp "$ROOT/ogos-debug.img" "$img" ;;
+            fresh)          # 32 MB formatted by OgOs, as login formats the virtual disk
                 truncate -s 32M "$img" && "$FSTOOL" "$img" format 4 >/dev/null ;;
-            small)          # 3 MB formatted by RetrOS, for filling up
+            small)          # 3 MB formatted by OgOs, for filling up
                 truncate -s 3M "$img" && "$FSTOOL" "$img" format 4 >/dev/null ;;
             root16)         # 32 MB FAT16 with room for only 16 entries in the root directory, and no volume label.
                             # 512-byte clusters, since mkfs.fat rounds the root directory up to whole clusters.
@@ -72,7 +72,7 @@ base_image() {
                     printf '\x00\x00\x00\x00\x0e\x00\x00\x00\x00\x08\x00\x00\x00\xf8\x00\x00' | dd of="$img" bs=1 seek=446 conv=notrunc status=none &&
                     printf '\x55\xaa' | dd of="$img" bs=1 seek=510 conv=notrunc status=none &&
                     mkfs.fat -F 16 --offset=2048 "$img" 31744 >/dev/null ;;
-            virtual)        # 1 MB formatted by RetrOS, the size of the virtual disk login makes
+            virtual)        # 1 MB formatted by OgOs, the size of the virtual disk login makes
                 truncate -s 1M "$img" && "$FSTOOL" "$img" format 1 >/dev/null ;;
             standard)       # 32 MB FAT16 as other systems make it: 2 FATs, 2 KB clusters, 512 root entries
                 mkfs.fat -F 16 -C "$img" 32768 >/dev/null ;;
@@ -102,7 +102,7 @@ ref_tree() {
     ref_walk "$1" "" | tr '[:lower:]' '[:upper:]' | sort
 }
 
-# ref_walk IMG DIR: one directory and everything under it, by the names RetrOS lists: an entry's long name, or its
+# ref_walk IMG DIR: one directory and everything under it, by the names OgOs lists: an entry's long name, or its
 # 8.3 name if it has none. They come from mdir's columns: the first 8 characters of an entry's line are its 8.3
 # name and the next 3 its extension, and a long name, if there is one, ends the line after the time.
 ref_walk() {
@@ -128,7 +128,7 @@ ref_walk() {
     done
 }
 
-# rfs_tree IMG: the same, as RetrOS reads them
+# rfs_tree IMG: the same, as OgOs reads them
 rfs_tree() {
     if ! "$FSTOOL" "$1" tree > "$WORK/tree" 2>/dev/null; then
         echo "(fstool tree failed)"
@@ -176,7 +176,7 @@ begin() {
     ready
 }
 
-# ready: records fsck's findings before RetrOS changes anything. begin calls it; call it again after seeding.
+# ready: records fsck's findings before OgOs changes anything. begin calls it; call it again after seeding.
 ready() {
     fsck_problems "$R" > "$CDIR/fsck-before"
     fsck_problems "$M" > "$CDIR/ref-fsck-before"
@@ -206,7 +206,7 @@ rfs() {
     status=$?
     case $status in
         0|4) ;;
-        3) fail mount "RetrOS didn't mount the image" ;;
+        3) fail mount "OgOs didn't mount the image" ;;
         *) fail op "fstool $1 ${2:-} exited $status: $(grep -m1 -v '^fstool: problem:' "$CDIR/err")" ;;
     esac
     problems
@@ -232,7 +232,7 @@ ref() {
     "$cmd" -i "$M" "$@" >/dev/null 2>"$CDIR/ref-err" || fail ref "$cmd $* failed: $(head -c 200 "$CDIR/ref-err")"
 }
 
-# The same change on both images. RetrOS through fstool, the reference through mtools.
+# The same change on both images. OgOs through fstool, the reference through mtools.
 
 put() {         # put PATH N: write N bytes in one write, creating PATH if needed
     local file
@@ -291,9 +291,9 @@ check_same() {
 
 check_reads() {
     [ -f "$CDIR/tree-M-mtools" ] || ref_tree "$M" > "$CDIR/tree-M-mtools"
-    rfs_tree "$R" > "$CDIR/tree-R-retros"
-    diff -q "$CDIR/tree-R-retros" "$CDIR/tree-M-mtools" >/dev/null ||
-        fail reads "$(diff "$CDIR/tree-M-mtools" "$CDIR/tree-R-retros" | grep '^[<>]' | head -6 | paste -sd ';' -)"
+    rfs_tree "$R" > "$CDIR/tree-R-ogos"
+    diff -q "$CDIR/tree-R-ogos" "$CDIR/tree-M-mtools" >/dev/null ||
+        fail reads "$(diff "$CDIR/tree-M-mtools" "$CDIR/tree-R-ogos" | grep '^[<>]' | head -6 | paste -sd ';' -)"
 }
 
 check() {

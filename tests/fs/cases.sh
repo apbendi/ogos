@@ -1,10 +1,10 @@
 # The cases run.sh runs, from basic to advanced. Each is a function, registered with
 #   add NAME "what it checks" FUNCTION
 # A case starts R and M from a base image (begin), optionally sets both up with mtools (seed, then ready), makes
-# the same change to both (put, put_chunks, put_at, create, or rfs and ref directly; refused for a change RetrOS
+# the same change to both (put, put_chunks, put_at, create, or rfs and ref directly; refused for a change OgOs
 # should refuse), and checks the result (check, or check_fsck, check_same and check_reads). See run.sh for the
 # helpers and base images.
-# Sizes are picked around the 512-byte cluster RetrOS formats with.
+# Sizes are picked around the 512-byte cluster OgOs formats with.
 
 # --- Format and mount ------------------------------------------------------------------------------------------
 
@@ -13,7 +13,7 @@ format_clean() {
     [ -s "$CDIR/fsck-before" ] && fail fsck "$(paste -sd ';' "$CDIR/fsck-before")"
     rfs tree >/dev/null
 }
-add format.clean "A 32 MB disk RetrOS formats has nothing for fsck.fat to fix" format_clean
+add format.clean "A 32 MB disk OgOs formats has nothing for fsck.fat to fix" format_clean
 
 format_small() {
     begin small || return
@@ -36,7 +36,7 @@ read_real() {
     rfs tree >/dev/null
     check_reads
 }
-add read.real-image "RetrOS reads the image make img builds, whose files Linux copied in" read_real
+add read.real-image "OgOs reads the image make img builds, whose files Linux copied in" read_real
 
 read_standard() {
     begin standard || return
@@ -45,7 +45,7 @@ read_standard() {
     seed mcopy "$(data 100 b)" ::/SUB/B.TXT
     rfs tree >/dev/null && check_reads
 }
-add read.standard "RetrOS reads a FAT16 disk another system formatted (mkfs.fat's defaults)" read_standard
+add read.standard "OgOs reads a FAT16 disk another system formatted (mkfs.fat's defaults)" read_standard
 
 read_standard_oem() {
     begin standard-oem || return
@@ -54,11 +54,11 @@ read_standard_oem() {
     seed mcopy "$(data 100 b)" ::/SUB/B.TXT
     rfs tree >/dev/null && check_reads
 }
-add read.standard-geometry "The same, with the boot sector's name changed to RetrOS's, so only the layout differs" read_standard_oem
+add read.standard-geometry "The same, with the boot sector's name changed to OgOs's, so only the layout differs" read_standard_oem
 
 read_partitioned() {
     begin partitioned || return
-    # mtools reaches the partition with image@@offset; RetrOS has to find it from the partition table
+    # mtools reaches the partition with image@@offset; OgOs has to find it from the partition table
     local img
     for img in "$R" "$M"; do
         { mmd -i "$img@@1M" ::/SUB &&
@@ -66,12 +66,12 @@ read_partitioned() {
             mcopy -i "$img@@1M" "$(data 100 b)" ::/SUB/B.TXT; } >/dev/null 2>&1 || fail setup "mtools couldn't write the partition"
     done
     rfs tree >/dev/null || return
-    rfs_tree "$R" > "$CDIR/tree-R-retros"
+    rfs_tree "$R" > "$CDIR/tree-R-ogos"
     ref_tree "$M@@1M" > "$CDIR/tree-M-mtools"
-    diff -q "$CDIR/tree-R-retros" "$CDIR/tree-M-mtools" >/dev/null ||
-        fail reads "$(diff "$CDIR/tree-M-mtools" "$CDIR/tree-R-retros" | grep '^[<>]' | head -6 | paste -sd ';' -)"
+    diff -q "$CDIR/tree-R-ogos" "$CDIR/tree-M-mtools" >/dev/null ||
+        fail reads "$(diff "$CDIR/tree-M-mtools" "$CDIR/tree-R-ogos" | grep '^[<>]' | head -6 | paste -sd ';' -)"
 }
-add read.partitioned "RetrOS finds and reads a FAT16 partition on a disk with a partition table" read_partitioned
+add read.partitioned "OgOs finds and reads a FAT16 partition on a disk with a partition table" read_partitioned
 
 read_multi_cluster() {
     begin fresh || return
@@ -79,7 +79,7 @@ read_multi_cluster() {
     rfs tree >/dev/null
     check_reads
 }
-add read.multi-cluster "RetrOS reads a 20,000-byte file, 40 clusters" read_multi_cluster
+add read.multi-cluster "OgOs reads a 20,000-byte file, 40 clusters" read_multi_cluster
 
 read_fragmented() {
     begin fresh || return
@@ -90,7 +90,7 @@ read_fragmented() {
     rfs tree >/dev/null
     check_reads
 }
-add read.fragmented "RetrOS reads a file whose clusters aren't next to each other" read_fragmented
+add read.fragmented "OgOs reads a file whose clusters aren't next to each other" read_fragmented
 
 read_empty() {
     begin fresh || return
@@ -99,7 +99,7 @@ read_empty() {
     rfs tree >/dev/null
     check_reads
 }
-add read.empty-file "RetrOS reads an empty file as other systems write it, with no cluster" read_empty
+add read.empty-file "OgOs reads an empty file as other systems write it, with no cluster" read_empty
 
 read_nested() {
     begin fresh || return
@@ -109,7 +109,7 @@ read_nested() {
     rfs tree >/dev/null
     check_reads
 }
-add read.nested "RetrOS reads a file two directories down" read_nested
+add read.nested "OgOs reads a file two directories down" read_nested
 
 read_deleted_gap() {
     begin fresh || return
@@ -121,7 +121,7 @@ read_deleted_gap() {
     rfs tree >/dev/null
     check_reads
 }
-add read.deleted-entry "RetrOS skips a deleted entry between two live ones" read_deleted_gap
+add read.deleted-entry "OgOs skips a deleted entry between two live ones" read_deleted_gap
 
 read_big_directory() {
     begin fresh || return
@@ -132,7 +132,7 @@ read_big_directory() {
     rfs tree >/dev/null
     check_reads
 }
-add read.big-directory "RetrOS reads a directory of 20 files, which takes two clusters" read_big_directory
+add read.big-directory "OgOs reads a directory of 20 files, which takes two clusters" read_big_directory
 
 read_long_names() {
     begin fresh || return
@@ -142,7 +142,7 @@ read_long_names() {
     rfs tree >/dev/null
     check_reads
 }
-add read.long-names "RetrOS reads files that have long names, by those names" read_long_names
+add read.long-names "OgOs reads files that have long names, by those names" read_long_names
 
 read_dotdot() {
     begin real || return
@@ -162,28 +162,28 @@ write_small() {
     put /A.TXT 100
     check
 }
-add write.small "RetrOS writes a 100-byte file" write_small
+add write.small "OgOs writes a 100-byte file" write_small
 
 write_one_cluster() {
     begin fresh || return
     put /A.TXT 512
     check
 }
-add write.one-cluster "RetrOS writes a file of exactly one cluster" write_one_cluster
+add write.one-cluster "OgOs writes a file of exactly one cluster" write_one_cluster
 
 write_cluster_plus_one() {
     begin fresh || return
     put /A.TXT 513
     check
 }
-add write.cluster-plus-one "RetrOS writes a file one byte into its second cluster" write_cluster_plus_one
+add write.cluster-plus-one "OgOs writes a file one byte into its second cluster" write_cluster_plus_one
 
 write_large() {
     begin fresh || return
     put /BIG.BIN 20000
     check
 }
-add write.large "RetrOS writes a 20,000-byte file" write_large
+add write.large "OgOs writes a 20,000-byte file" write_large
 
 write_subdirectory() {
     begin fresh || return
@@ -192,14 +192,14 @@ write_subdirectory() {
     put /SUB/A.TXT 700
     check
 }
-add write.subdirectory "RetrOS writes a file in a subdirectory" write_subdirectory
+add write.subdirectory "OgOs writes a file in a subdirectory" write_subdirectory
 
 write_real() {
     begin real || return
     put /NEW.TXT 1500
     check
 }
-add write.real-image "RetrOS writes a file on the image make img builds" write_real
+add write.real-image "OgOs writes a file on the image make img builds" write_real
 
 write_standard() {
     begin standard || return
@@ -207,21 +207,21 @@ write_standard() {
     put /B.TXT 100
     check
 }
-add write.standard "RetrOS writes files on a FAT16 disk another system formatted, keeping both FAT copies the same" write_standard
+add write.standard "OgOs writes files on a FAT16 disk another system formatted, keeping both FAT copies the same" write_standard
 
 write_lowercase() {
     begin fresh || return
     put /lower.txt 100
     check
 }
-add write.lowercase-name "RetrOS writes a file named in lowercase as the uppercase 8.3 name" write_lowercase
+add write.lowercase-name "OgOs writes a file named in lowercase as the uppercase 8.3 name" write_lowercase
 
 write_empty() {
     begin fresh || return
     create /E.TXT
     check
 }
-add write.empty-file "RetrOS creates an empty file, as the shell's touch does (#93)" write_empty
+add write.empty-file "OgOs creates an empty file, as the shell's touch does (#93)" write_empty
 
 write_grow() {
     begin fresh || return
@@ -229,7 +229,7 @@ write_grow() {
     put /A.TXT 3000
     check
 }
-add write.grow "RetrOS replaces a file with a longer one" write_grow
+add write.grow "OgOs replaces a file with a longer one" write_grow
 
 write_shrink() {
     begin fresh || return
@@ -237,7 +237,7 @@ write_shrink() {
     put /A.TXT 100
     check
 }
-add write.shrink "RetrOS replaces a file with a shorter one (#94)" write_shrink
+add write.shrink "OgOs replaces a file with a shorter one (#94)" write_shrink
 
 write_zero() {
     begin fresh || return
@@ -245,14 +245,14 @@ write_zero() {
     put /A.TXT 0
     check
 }
-add write.zero-bytes "RetrOS empties a file by writing 0 bytes (#85)" write_zero
+add write.zero-bytes "OgOs empties a file by writing 0 bytes (#85)" write_zero
 
 write_pieces() {
     begin fresh || return
     put_chunks /A.TXT 1500 100
     check
 }
-add write.in-pieces "RetrOS writes a file as 15 writes of 100 bytes on one open file" write_pieces
+add write.in-pieces "OgOs writes a file as 15 writes of 100 bytes on one open file" write_pieces
 
 # Every case checks that an operation that worked left nothing unflushed (fstool's tool problem). This checks there
 # aren't more flushes than that takes: one per sync, not one per sector, as the ATA driver did before #219.
@@ -265,7 +265,7 @@ write_flushes() {
     [ "$flushes" = 5 ] || fail flush "4 writes of 4,096 bytes flushed ${flushes:-no} times, not 5"
     check
 }
-add write.flushes "RetrOS flushes the disk once for each write, not once for each sector (#219)" write_flushes
+add write.flushes "OgOs flushes the disk once for each write, not once for each sector (#219)" write_flushes
 
 # A flush that fails is a write that failed. Creating an empty file used to be synced only when it was closed,
 # and a close reports no errors, so touch said nothing.
@@ -289,7 +289,7 @@ write_at_offset() {
     put_at /A.TXT 500 100
     check
 }
-add write.at-offset "RetrOS overwrites 100 bytes in the middle of a file, across a cluster boundary" write_at_offset
+add write.at-offset "OgOs overwrites 100 bytes in the middle of a file, across a cluster boundary" write_at_offset
 
 write_append() {
     begin fresh || return
@@ -297,7 +297,7 @@ write_append() {
     append /A.TXT 700
     check
 }
-add write.append "RetrOS adds 700 bytes to the end of a 1,500-byte file, opened to append" write_append
+add write.append "OgOs adds 700 bytes to the end of a 1,500-byte file, opened to append" write_append
 
 write_past_end() {
     begin fresh || return
@@ -305,7 +305,7 @@ write_past_end() {
     refused pwrite /A.TXT 200 < "$(data 50 gap)"
     check
 }
-add write.past-end "RetrOS refuses a write that starts past the end of the file, and leaves the file as it was" write_past_end
+add write.past-end "OgOs refuses a write that starts past the end of the file, and leaves the file as it was" write_past_end
 
 write_truncate() {
     begin fresh || return
@@ -315,7 +315,7 @@ write_truncate() {
     ref mcopy -o "$WORK/empty" ::/A.TXT
     check
 }
-add write.truncate "RetrOS empties a 3,000-byte file by opening it with the truncate flag" write_truncate
+add write.truncate "OgOs empties a 3,000-byte file by opening it with the truncate flag" write_truncate
 
 write_to_empty() {
     begin fresh || return
@@ -326,7 +326,7 @@ write_to_empty() {
     put /E.TXT 100
     check
 }
-add write.to-empty-file "RetrOS writes to an empty file another system made, with no cluster (#93)" write_to_empty
+add write.to-empty-file "OgOs writes to an empty file another system made, with no cluster (#93)" write_to_empty
 
 write_to_directory() {
     begin fresh || return
@@ -336,7 +336,7 @@ write_to_directory() {
     refused write /SUB < "$(data 50 over)"
     check
 }
-add write.to-directory "RetrOS refuses to write over a directory, and it stays intact (#86)" write_to_directory
+add write.to-directory "OgOs refuses to write over a directory, and it stays intact (#86)" write_to_directory
 
 write_long_names() {
     begin fresh || return
@@ -349,7 +349,7 @@ write_long_names() {
     MTOOLS_NO_VFAT=0 ref mcopy -o "$file" "::/My Projects/Long File Name.txt"
     check
 }
-add write.long-names "RetrOS makes a directory and writes a file, both with long names with spaces" write_long_names
+add write.long-names "OgOs makes a directory and writes a file, both with long names with spaces" write_long_names
 
 # --- Directory and disk limits ---------------------------------------------------------------------------------
 
@@ -362,7 +362,7 @@ limits_directory() {
     done
     check
 }
-add limits.full-directory "RetrOS writes 20 files to a directory, past one cluster's 16 entries (#88)" limits_directory
+add limits.full-directory "OgOs writes 20 files to a directory, past one cluster's 16 entries (#88)" limits_directory
 
 limits_long_names() {
     begin fresh || return
@@ -376,7 +376,7 @@ limits_long_names() {
     done
     check
 }
-add limits.long-names "RetrOS writes 20 files with long names to a directory, each taking 4 entries" limits_long_names
+add limits.long-names "OgOs writes 20 files with long names to a directory, each taking 4 entries" limits_long_names
 
 limits_root() {
     begin root16 || return
@@ -387,14 +387,14 @@ limits_root() {
     refused write /F17.TXT < "$(data 100 f17)"
     check
 }
-add limits.full-root "RetrOS reports a full root directory and leaves the disk consistent" limits_root
+add limits.full-root "OgOs reports a full root directory and leaves the disk consistent" limits_root
 
 limits_disk() {
     begin small || return
     refused write /HUGE.BIN < "$(data 4000000 huge)"
     check_fsck
 }
-add limits.full-disk "RetrOS reports a full disk, touching nothing outside it, and leaves it consistent" limits_disk
+add limits.full-disk "OgOs reports a full disk, touching nothing outside it, and leaves it consistent" limits_disk
 
 # --- Delete, mkdir, rmdir, rename ------------------------------------------------------------------------------
 
@@ -406,7 +406,7 @@ ops_remove() {
     ref mdel ::/A.TXT
     check
 }
-add ops.remove "RetrOS deletes a file and frees its clusters (#88)" ops_remove
+add ops.remove "OgOs deletes a file and frees its clusters (#88)" ops_remove
 
 ops_mkdir() {
     begin fresh || return
@@ -414,7 +414,7 @@ ops_mkdir() {
     ref mmd ::/NEWDIR
     check
 }
-add ops.mkdir "RetrOS makes a directory (#88)" ops_mkdir
+add ops.mkdir "OgOs makes a directory (#88)" ops_mkdir
 
 ops_rmdir() {
     begin fresh || return
@@ -424,7 +424,7 @@ ops_rmdir() {
     ref mrd ::/OLD
     check
 }
-add ops.rmdir "RetrOS removes an empty directory (#88)" ops_rmdir
+add ops.rmdir "OgOs removes an empty directory (#88)" ops_rmdir
 
 ops_rename() {
     begin fresh || return
@@ -434,7 +434,7 @@ ops_rename() {
     ref mren ::/A.TXT B.TXT
     check
 }
-add ops.rename "RetrOS renames a file" ops_rename
+add ops.rename "OgOs renames a file" ops_rename
 
 ops_rename_move() {
     begin fresh || return
@@ -445,7 +445,7 @@ ops_rename_move() {
     ref mmove ::/A.TXT ::/SUB/A.TXT
     check
 }
-add ops.rename-into-directory "RetrOS moves a file into a subdirectory by renaming it" ops_rename_move
+add ops.rename-into-directory "OgOs moves a file into a subdirectory by renaming it" ops_rename_move
 
 ops_rename_existing() {
     begin fresh || return
@@ -455,7 +455,7 @@ ops_rename_existing() {
     refused mv /A.TXT /B.TXT
     check
 }
-add ops.rename-onto-existing "RetrOS refuses to rename a file onto one that exists, and changes neither" ops_rename_existing
+add ops.rename-onto-existing "OgOs refuses to rename a file onto one that exists, and changes neither" ops_rename_existing
 
 ops_rename_into_itself() {
     begin fresh || return
@@ -469,7 +469,7 @@ ops_rename_into_itself() {
     refused mv /SUB/INNER /SUB/INNER/X
     check
 }
-add ops.rename-into-itself "RetrOS refuses to move a directory inside itself, however the path spells it" ops_rename_into_itself
+add ops.rename-into-itself "OgOs refuses to move a directory inside itself, however the path spells it" ops_rename_into_itself
 
 ops_rename_directory() {
     begin fresh || return
@@ -482,7 +482,7 @@ ops_rename_directory() {
     ref mmove ::/SUB/INNER ::/OTHER/INNER
     check
 }
-add ops.rename-directory "RetrOS moves a directory, with a file in it, into another" ops_rename_directory
+add ops.rename-directory "OgOs moves a directory, with a file in it, into another" ops_rename_directory
 
 ops_rename_case() {
     begin fresh || return
@@ -495,7 +495,7 @@ ops_rename_case() {
     [ "$("$FSTOOL" "$R" stat /docs 2>/dev/null)" = "D Docs" ] || fail names "/DOCS wasn't renamed Docs"
     [ "$("$FSTOOL" "$R" stat /docs/a.txt 2>/dev/null)" = "F a.Txt 100" ] || fail names "/DOCS/A.TXT wasn't renamed a.Txt"
 }
-add ops.rename-case "RetrOS changes only the case of a directory's or a file's name" ops_rename_case
+add ops.rename-case "OgOs changes only the case of a directory's or a file's name" ops_rename_case
 
 ops_remove_directory() {
     begin fresh || return
@@ -504,7 +504,7 @@ ops_remove_directory() {
     refused rm /SUB
     check
 }
-add ops.remove-directory "RetrOS refuses to delete a directory as a file" ops_remove_directory
+add ops.remove-directory "OgOs refuses to delete a directory as a file" ops_remove_directory
 
 ops_rmdir_not_empty() {
     begin fresh || return
@@ -514,7 +514,7 @@ ops_rmdir_not_empty() {
     refused rmdir /SUB
     check
 }
-add ops.rmdir-not-empty "RetrOS refuses to remove a directory that has files in it" ops_rmdir_not_empty
+add ops.rmdir-not-empty "OgOs refuses to remove a directory that has files in it" ops_rmdir_not_empty
 
 ops_mkdir_exists() {
     begin fresh || return
@@ -523,7 +523,7 @@ ops_mkdir_exists() {
     refused mkdir /SUB
     check
 }
-add ops.mkdir-exists "RetrOS refuses to make a directory that already exists" ops_mkdir_exists
+add ops.mkdir-exists "OgOs refuses to make a directory that already exists" ops_mkdir_exists
 
 ops_readdir() {
     begin fresh || return
@@ -533,14 +533,14 @@ ops_readdir() {
     MTOOLS_NO_VFAT=0 seed mcopy "$(data 300 space)" "::/SUB/My Notes.txt"
     seed mmd ::/SUB/INNER
     printf '%s\n' "D INNER" "F Mixed.Txt 200" "F My Notes.txt 300" "F longfilename.txt 100" > "$CDIR/dir-expected"
-    "$FSTOOL" "$R" dir /SUB 2> "$CDIR/err" | sort > "$CDIR/dir-retros"
-    diff -q "$CDIR/dir-expected" "$CDIR/dir-retros" >/dev/null ||
-        fail names "$(diff "$CDIR/dir-expected" "$CDIR/dir-retros" | grep '^[<>]' | head -6 | paste -sd ';' -)"
+    "$FSTOOL" "$R" dir /SUB 2> "$CDIR/err" | sort > "$CDIR/dir-ogos"
+    diff -q "$CDIR/dir-expected" "$CDIR/dir-ogos" >/dev/null ||
+        fail names "$(diff "$CDIR/dir-expected" "$CDIR/dir-ogos" | grep '^[<>]' | head -6 | paste -sd ';' -)"
     [ "$("$FSTOOL" "$R" stat "/sub/my notes.TXT" 2>/dev/null)" = "F My Notes.txt 300" ] ||
         fail names "stat /sub/my notes.TXT didn't report My Notes.txt, 300 bytes"
     [ "$("$FSTOOL" "$R" stat /SUB/INNER 2>/dev/null)" = "D INNER" ] || fail names "stat /SUB/INNER didn't report a directory"
 }
-add ops.readdir-long-names "RetrOS lists a directory with its long names, and stats files by them, ignoring case" ops_readdir
+add ops.readdir-long-names "OgOs lists a directory with its long names, and stats files by them, ignoring case" ops_readdir
 
 # same_entry same|different PATH OTHER: checks what fs_same_entry says about two paths on R
 same_entry() {
@@ -567,7 +567,7 @@ ops_same_entry() {
     refused same-entry /SUB/NONE.TXT /SUB/E1.TXT
     check
 }
-add ops.same-entry "RetrOS tells whether two paths are one file or directory, however they spell it" ops_same_entry
+add ops.same-entry "OgOs tells whether two paths are one file or directory, however they spell it" ops_same_entry
 
 # touched NAME: whether mdir shows the root's entry NAME, e.g. "A +TXT +1500", dated by host.c's clock, 2026-01-02 3:04
 touched() {
@@ -590,7 +590,7 @@ ops_touch() {
     touched "A +TXT +1500" || fail entry "/A.TXT wasn't dated 2026-01-02 3:04"
     touched "SUB +<DIR>" || fail entry "/SUB wasn't dated 2026-01-02 3:04"
 }
-add ops.touch "RetrOS dates a file and a directory now, changing nothing else, and doesn't create a file" ops_touch
+add ops.touch "OgOs dates a file and a directory now, changing nothing else, and doesn't create a file" ops_touch
 
 # --- The current directory ------------------------------------------------------------------------------------
 

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-The C harness: runs C programs on RetrOS and compares their output with the same programs on Linux.
+The C harness: runs C programs on OgOs and compares their output with the same programs on Linux.
 
 1. In the Docker builder: builds the image (make img) and the harness's programs (tests/c/Makefile). Each program in
    cases/ is built for Linux with gcc and glibc, and run there, which gives the expected output. It's also built for
-   RetrOS twice: with gcc on RetrOS's C library (variant "gcc") and with TCC's cross compiler (variant "tcc").
-2. On this machine: boots a copy of out/test.img in QEMU with the run-in-qemu skill's qctl.py, runs each RetrOS
+   OgOs twice: with gcc on OgOs's C library (variant "gcc") and with TCC's cross compiler (variant "tcc").
+2. On this machine: boots a copy of out/test.img in QEMU with the run-in-qemu skill's qctl.py, runs each OgOs
    program from the shell, in /t, and collects what it printed from the serial log.
 3. Compares the two, and compares the results with expected.txt, like tests/fs.
 
 It also runs TinyCC's own tests (apps/tcc/tinycc/tests/tests2), as "tests2.NAME": built with the cross compiler as
 tests2.conf says, run from /t/tests2, and compared with each test's .expect, which has the compiler's messages first.
 
-With --native, everything is also compiled on RetrOS itself, by /bin/tcc.o: each case to a file and run (variant
+With --native, everything is also compiled on OgOs itself, by /bin/tcc.o: each case to a file and run (variant
 "native") and with tcc -run (variant "run"), and each of TinyCC's tests as its Makefile does it, with -run or to a
 file ("tests2.NAME.native").
 
@@ -27,16 +27,16 @@ sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "run-in-qemu"))
 import qctl  # noqa: E402
 
 VARIANTS = ["gcc", "tcc"]
-# Compiled on RetrOS, with --native
+# Compiled on OgOs, with --native
 NATIVE_VARIANTS = ["native", "run"]
 TCC = "/bin/tcc.o"
 TIMEOUT = 60
-# The longest piece of a line RetrOS's terminal copies to the log at once (TERMINAL_SERIAL_LINE_SIZE - 1)
+# The longest piece of a line OgOs's terminal copies to the log at once (TERMINAL_SERIAL_LINE_SIZE - 1)
 LOG_LINE = 127
 
 
 def log_lines(text):
-    """What RetrOS's log shows for text a program prints: kernel/terminal.c's __terminal_copy_to_serial, then
+    """What OgOs's log shows for text a program prints: kernel/terminal.c's __terminal_copy_to_serial, then
     qctl's clean(). A line is logged at its newline, or in pieces of 127 characters, and an unfinished last line when
     the program exits."""
     lines, line = [], ""
@@ -72,7 +72,7 @@ def crash(lines):
     return None
 
 
-class RetrOS:
+class OgOs:
     """QEMU running the harness's image, restarted after a program hangs or the kernel panics"""
 
     def __init__(self):
@@ -125,7 +125,7 @@ class RetrOS:
         return lines, finished
 
 
-def run_case(retros, case, variant, verbose):
+def run_case(ogos, case, variant, verbose):
     """The result for one program: "pass", or "fail:" and why"""
     expected_path = os.path.join(OUT, "expected", case + ".out")
     expected = log_lines(open(expected_path, encoding="latin-1").read())
@@ -133,8 +133,8 @@ def run_case(retros, case, variant, verbose):
     problems = []
     lines = []
     if variant == "native":
-        # Compiled on RetrOS first. -w: Linux's output has no compiler warnings to compare with.
-        compiled, finished = retros.command(f"exec {TCC} -w /t/{case}.c -o /t/{case}-native")
+        # Compiled on OgOs first. -w: Linux's output has no compiler warnings to compare with.
+        compiled, finished = ogos.command(f"exec {TCC} -w /t/{case}.c -o /t/{case}-native")
         lines += compiled
         if not finished:
             problems.append(f"didn't compile within {TIMEOUT} s")
@@ -144,7 +144,7 @@ def run_case(retros, case, variant, verbose):
     else:
         program = f"/t/{case}-{variant}"
         command = f"exec {program}"
-    ran, finished = retros.command(command)
+    ran, finished = ogos.command(command)
     lines += ran
     got = program_output(ran, program)
 
@@ -187,7 +187,7 @@ def squeeze(lines):
     return [re.sub(r"[ \t]+", " ", l).rstrip() for l in lines]
 
 
-def run_tests2(retros, name, args, verbose):
+def run_tests2(ogos, name, args, verbose):
     """The result for one of TinyCC's tests"""
     built = os.path.join(OUT, "tests2", name)
     expected = squeeze(log_lines(open(built + ".expect", encoding="latin-1").read()))
@@ -196,7 +196,7 @@ def run_tests2(retros, name, args, verbose):
     problems = []
     if os.path.exists(built):
         program = f"/t/tests2/{name}"
-        lines, finished = retros.command(f"exec {program} {args}".rstrip())
+        lines, finished = ogos.command(f"exec {program} {args}".rstrip())
         # The tests' Makefile takes their directory out of what they print, and theirs is /t/tests2 here
         got += squeeze(l.replace("/t/tests2/", "") for l in program_output(lines, program))
         if not finished:
@@ -210,8 +210,8 @@ def run_tests2(retros, name, args, verbose):
     return "pass" if not problems else "fail: " + "; ".join(problems)
 
 
-def run_tests2_native(retros, name, conf, verbose):
-    """One of TinyCC's tests, compiled on RetrOS by /bin/tcc.o as their Makefile does it: with -run, or to a file and
+def run_tests2_native(ogos, name, conf, verbose):
+    """One of TinyCC's tests, compiled on OgOs by /bin/tcc.o as their Makefile does it: with -run, or to a file and
     run, for the tests it doesn't run with -run. In /t/tests2, so messages name the file alone."""
     built = os.path.join(OUT, "tests2", name)
     expected = squeeze(log_lines(open(built + ".expect", encoding="latin-1").read()))
@@ -220,17 +220,17 @@ def run_tests2_native(retros, name, conf, verbose):
 
     problems, lines = [], []
     if name in conf["norun"]:
-        compiled, finished = retros.command(f"exec {TCC} {flags} {name}.c -o {name}-native".replace("  ", " "))
+        compiled, finished = ogos.command(f"exec {TCC} {flags} {name}.c -o {name}-native".replace("  ", " "))
         lines += compiled
         got = squeeze(program_output(compiled, TCC))
         if not finished:
             problems.append(f"didn't compile within {TIMEOUT} s")
         program = f"/t/tests2/{name}-native"
-        ran, finished = retros.command(f"exec {program} {args}".rstrip())
+        ran, finished = ogos.command(f"exec {program} {args}".rstrip())
         got += squeeze(program_output(ran, program))
     else:
         program = TCC
-        ran, finished = retros.command(f"exec {TCC} {flags} -run {name}.c {args}".replace("  ", " ").rstrip())
+        ran, finished = ogos.command(f"exec {TCC} {flags} -run {name}.c {args}".replace("  ", " ").rstrip())
         got = squeeze(program_output(ran, program))
     lines += ran
     got = [l.replace("/t/tests2/", "") for l in got]
@@ -251,7 +251,7 @@ def write_diff(name, expected, got, verbose):
     detail = os.path.join(OUT, "diff", name)
     os.makedirs(os.path.dirname(detail), exist_ok=True)
     with open(detail, "w") as f:
-        f.write("--- expected\n+++ RetrOS\n")
+        f.write("--- expected\n+++ OgOs\n")
         f.writelines(l + "\n" for l in difflib.unified_diff(expected, got, lineterm="", n=1))
     if verbose:
         print(open(detail).read())
@@ -272,7 +272,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-v", action="store_true", help="print each failure's output difference")
     p.add_argument("--no-build", action="store_true", help="skip the builder: use out/ as it is")
-    p.add_argument("--native", action="store_true", help="also compile everything on RetrOS, with /bin/tcc.o")
+    p.add_argument("--native", action="store_true", help="also compile everything on OgOs, with /bin/tcc.o")
     p.add_argument("cases", nargs="*", help="globs of case names, e.g. 'str*' (default: all)")
     args = p.parse_args()
 
@@ -300,10 +300,10 @@ def main():
     for name in os.listdir(OUT):
         if name.startswith("serial-"):
             os.remove(os.path.join(OUT, name))
-    retros = RetrOS()
+    ogos = OgOs()
     results, changed = {}, 0
     try:
-        retros.start()
+        ogos.start()
         def record(name, result):
             nonlocal changed
             results[name] = result
@@ -315,19 +315,19 @@ def main():
         variants = VARIANTS + (NATIVE_VARIANTS if args.native else [])
         for case in cases:
             for variant in variants:
-                record(f"{case}.{variant}", run_case(retros, case, variant, args.v))
+                record(f"{case}.{variant}", run_case(ogos, case, variant, args.v))
         for test in tests2:
             if test in skips:
                 record(f"tests2.{test}", "skip: " + skips[test])
             else:
-                record(f"tests2.{test}", run_tests2(retros, test, conf["args"].get(test, ""), args.v))
+                record(f"tests2.{test}", run_tests2(ogos, test, conf["args"].get(test, ""), args.v))
         if args.native:
-            retros.command("cd /t/tests2")
+            ogos.command("cd /t/tests2")
             for test in tests2:
                 if test not in skips:
-                    record(f"tests2.{test}.native", run_tests2_native(retros, test, conf, args.v))
+                    record(f"tests2.{test}.native", run_tests2_native(ogos, test, conf, args.v))
     finally:
-        retros.stop()
+        ogos.stop()
 
     with open(os.path.join(OUT, "results.txt"), "w") as f:
         f.writelines(f"{n} {r}\n" for n, r in results.items())

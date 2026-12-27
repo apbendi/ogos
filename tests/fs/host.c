@@ -1,6 +1,6 @@
 /**
  * @file host.c
- * @brief Host stand-ins for the kernel functions RetrOS's file system code calls, so fstool can run the real
+ * @brief Host stand-ins for the kernel functions OgOs's file system code calls, so fstool can run the real
  * bin/fs.o and bin/fatfs.o, compiled exactly as for the kernel, against a disk image file.
  *
  * Besides standing in, these watch for mistakes the kernel wouldn't notice: a read or write outside the disk,

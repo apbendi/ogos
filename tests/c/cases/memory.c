@@ -1,5 +1,5 @@
 /* malloc, calloc, realloc and free: contents survive, alignment, and many sizes over many rounds. It stays under
- * about 1 MB at a time: RetrOS gives a process at most 4 MB, from pages all processes share. */
+ * about 1 MB at a time: OgOs gives a process at most 4 MB, from pages all processes share. */
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>

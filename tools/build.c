@@ -1,7 +1,7 @@
 /**
  * @file build.c
  * @author Joe Bayer (joexbayer)
- * @brief Build RetrOS images.
+ * @brief Build OgOs images.
  * @version 0.2
  * @date 2024-01-10
  *
@@ -111,7 +111,7 @@ static int write_kernel(FILE* image, char* kernel, long size)
 }
 
 /**
- * @brief build - Create RetrOS images
+ * @brief build - Create OgOs images
  *
  * Usage: ./build [-opts]
  * Options
@@ -137,13 +137,13 @@ int main(int argc, char const *argv[]) {
     }
 
     if(release){
-        outname = "RetrOS-32.img";
+        outname = "ogos.img";
     } else {
-        outname = "RetrOS-32-debug.img";
+        outname = "ogos-debug.img";
     }
 
     if(disk_only){
-        outname = "RetrOS-32-disk.img";
+        outname = "ogos-disk.img";
         printf("Building disk image only.\n");
         if(format(outname, 0) < 0){
             printf("mkfs.fat failed.\n");

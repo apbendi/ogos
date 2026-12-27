@@ -1,4 +1,4 @@
-# Shared rules for individual RetrOS-32 applications.
+# Shared rules for individual OgOs applications.
 
 ROOT ?= $(abspath $(CURDIR)/../..)
 include $(ROOT)/make/common.mk

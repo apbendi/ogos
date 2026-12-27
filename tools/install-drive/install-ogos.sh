@@ -1,23 +1,23 @@
 #!/bin/bash
 #
-# Installs RetrOS-32 on this computer's internal drive, erasing everything on it. It runs in SystemRescue, started
-# from the install drive, which holds this script and the RetrOS image:
+# Installs OgOs on this computer's internal drive, erasing everything on it. It runs in SystemRescue, started
+# from the install drive, which holds this script and the OgOs image:
 #
-#   bash /run/archiso/bootmnt/install-retros.sh [IMAGE] [DRIVE]
+#   bash /run/archiso/bootmnt/install-ogos.sh [IMAGE] [DRIVE]
 #
-# IMAGE defaults to RetrOS-32-debug.img next to this script. DRIVE, like sda, defaults to the only drive that isn't
+# IMAGE defaults to ogos-debug.img next to this script. DRIVE, like sda, defaults to the only drive that isn't
 # the install drive or another USB drive; with none or several, the script lists them and asks for one. Nothing is
 # written until you type the drive's name to confirm.
 #
 set -euo pipefail
 
-die() { echo "install-retros: $*" >&2; exit 1; }
+die() { echo "install-ogos: $*" >&2; exit 1; }
 
 [ "$(id -u)" = 0 ] || die "Run this as root, as SystemRescue's shell is."
 
 HERE=$(dirname "$(readlink -f "$0")")
-IMAGE=${1:-$HERE/RetrOS-32-debug.img}
-[ -f "$IMAGE" ] || die "There's no RetrOS image at $IMAGE. Copy RetrOS-32-debug.img onto the install drive."
+IMAGE=${1:-$HERE/ogos-debug.img}
+[ -f "$IMAGE" ] || die "There's no OgOs image at $IMAGE. Copy ogos-debug.img onto the install drive."
 IMAGE_SIZE=$(stat -c %s "$IMAGE")
 
 # The install drive itself, which is never a choice
@@ -61,6 +61,6 @@ dd if="$IMAGE" of="/dev/$DRIVE" bs=1M conv=fsync status=progress
 cmp -n "$IMAGE_SIZE" "$IMAGE" "/dev/$DRIVE" || die "What's on /dev/$DRIVE doesn't match the image."
 
 echo
-echo "RetrOS is on /dev/$DRIVE, and it matches the image."
+echo "OgOs is on /dev/$DRIVE, and it matches the image."
 echo "Turn the computer off (poweroff), take out the install drive, and start it from the internal drive."
 echo "On a Dell Inspiron 11 3147, that takes these BIOS settings (F2): Boot List Option: Legacy, SATA Operation: ATA."

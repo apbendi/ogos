@@ -1,10 +1,10 @@
 # The install drive
 
-A USB drive that installs RetrOS-32 on a PC's internal drive.
+A USB drive that installs OgOs on a PC's internal drive.
 
-RetrOS has to be on the internal drive to have its files. A PC can boot it from a USB drive, since the BIOS reads the kernel, but RetrOS has no USB driver, so it can't read anything from that drive afterwards. With the image on the internal drive, RetrOS boots from it and reads its apps and files from it with its IDE driver.
+OgOs has to be on the internal drive to have its files. A PC can boot it from a USB drive, since the BIOS reads the kernel, but OgOs has no USB driver, so it can't read anything from that drive afterwards. With the image on the internal drive, OgOs boots from it and reads its apps and files from it with its IDE driver.
 
-The install drive boots SystemRescue, a Linux system for repairs, which copies the RetrOS image onto the internal drive. It's an ordinary FAT32 drive, so you write it once, and put each new RetrOS build on it by copying the file, from a Mac's Finder or anything else.
+The install drive boots SystemRescue, a Linux system for repairs, which copies the OgOs image onto the internal drive. It's an ordinary FAT32 drive, so you write it once, and put each new OgOs build on it by copying the file, from a Mac's Finder or anything else.
 
 ## What's here
 
@@ -13,16 +13,16 @@ The install drive boots SystemRescue, a Linux system for repairs, which copies t
 | `build.sh` | Builds the drive image, `out/install-drive.img`, in a container (`docker compose run --rm install-drive`) |
 | `Dockerfile` | That container: Debian 12, with syslinux and the tools for FAT and ISO files |
 | `systemrescue.conf` | The SystemRescue release the drive is built from, its checksum, and the key it's signed with |
-| `install-retros.sh` | Goes on the drive. You run it on the PC, in SystemRescue, and it writes RetrOS to the internal drive |
-| `retros.yaml` | Goes on the drive too: SystemRescue's settings, which put the command that runs `install-retros.sh` in its shell's history |
-| `test.py` | Boots the drive in QEMU and installs RetrOS onto a virtual internal drive with it |
+| `install-ogos.sh` | Goes on the drive. You run it on the PC, in SystemRescue, and it writes OgOs to the internal drive |
+| `ogos.yaml` | Goes on the drive too: SystemRescue's settings, which put the command that runs `install-ogos.sh` in its shell's history |
+| `test.py` | Boots the drive in QEMU and installs OgOs onto a virtual internal drive with it |
 | `cache/`, `out/` | SystemRescue's download, and the drive image. Git ignores both |
 
 ## Making a drive
 
 You need Docker, and a USB drive of at least 4 GB, which this erases.
 
-1. **Build RetrOS:** `docker compose up`, so the drive gets a fresh `RetrOS-32-debug.img`. Building the drive without it works too, and you copy the image on later.
+1. **Build OgOs:** `docker compose up`, so the drive gets a fresh `ogos-debug.img`. Building the drive without it works too, and you copy the image on later.
 2. **Build the drive image:** `docker compose run --rm install-drive`. The first time, it downloads SystemRescue (1.4 GB) into `cache/`. Every time, it checks the download's checksum and signature, then writes `out/install-drive.img`, about 2 GB.
 3. **Write it to the USB drive.** On a Mac:
    ```
@@ -35,31 +35,31 @@ You need Docker, and a USB drive of at least 4 GB, which this erases.
 
 The drive is named after the SystemRescue release, like `RESCUE1303`. Keep that name: SystemRescue finds its files by it.
 
-## Installing RetrOS
+## Installing OgOs
 
 This erases everything on the PC's internal drive.
 
-1. **Boot the install drive in legacy BIOS mode.** On a Dell Inspiron 11 3147, set Boot List Option to Legacy and SATA Operation to ATA in the BIOS setup (F2), as RetrOS needs anyway, then press F12 at power-on and pick the USB drive from the legacy entries.
+1. **Boot the install drive in legacy BIOS mode.** On a Dell Inspiron 11 3147, set Boot List Option to Legacy and SATA Operation to ATA in the BIOS setup (F2), as OgOs needs anyway, then press F12 at power-on and pick the USB drive from the legacy entries.
 2. **Pick SystemRescue's first entry,** or let its menu time out to it. Not "copy system to RAM": that one lets go of the drive, and the script on it with it.
 3. **At SystemRescue's prompt, press Up, then Enter.** Up brings back this command, which you can also type:
    ```
-   bash /run/archiso/bootmnt/install-retros.sh
+   bash /run/archiso/bootmnt/install-ogos.sh
    ```
-   It finds the internal drive, shows what's on it, and asks you to type its name, like `sda`. Check the size and model it shows first. The name depends on which drive Linux found first: on the Dell it's `sdb`, since the install drive is `sda`. Then it erases the drive, writes the RetrOS image, and checks it. If it can't tell which drive is the internal one, it lists them and asks you to name it: `bash /run/archiso/bootmnt/install-retros.sh /run/archiso/bootmnt/RetrOS-32-debug.img sda`.
-4. **`poweroff`,** take out the install drive, and turn the PC on. RetrOS starts from the internal drive.
+   It finds the internal drive, shows what's on it, and asks you to type its name, like `sda`. Check the size and model it shows first. The name depends on which drive Linux found first: on the Dell it's `sdb`, since the install drive is `sda`. Then it erases the drive, writes the OgOs image, and checks it. If it can't tell which drive is the internal one, it lists them and asks you to name it: `bash /run/archiso/bootmnt/install-ogos.sh /run/archiso/bootmnt/ogos-debug.img sda`.
+4. **`poweroff`,** take out the install drive, and turn the PC on. OgOs starts from the internal drive.
 
-## A new RetrOS build
+## A new OgOs build
 
-Copy the new `RetrOS-32-debug.img` onto the install drive, replacing the old one, and install again. Take it from a fresh `docker compose up`: `make qemu` boots `RetrOS-32-debug.img` itself, and changes it.
+Copy the new `ogos-debug.img` onto the install drive, replacing the old one, and install again. Take it from a fresh `docker compose up`: `make qemu` boots `ogos-debug.img` itself, and changes it.
 
 Leave SystemRescue's files on the drive alone. One of them, `ldlinux.sys`, is hidden and read-only, and the drive's boot code finds it by where it is on the drive, so the drive stops booting if it's moved or rewritten.
 
 ## Checking a drive in QEMU
 
-`tools/install-drive/test.py` checks `out/install-drive.img` without a PC. It needs `qemu-system-x86_64` (`brew install qemu`) and a RetrOS image on the drive, and takes a few minutes, since QEMU emulates the x86 CPU on an Arm Mac.
+`tools/install-drive/test.py` checks `out/install-drive.img` without a PC. It needs `qemu-system-x86_64` (`brew install qemu`) and an OgOs image on the drive, and takes a few minutes, since QEMU emulates the x86 CPU on an Arm Mac.
 
 - **The PC:** QEMU's, whose BIOS boots legacy-style. The install drive is attached by USB, and the internal drive is an IDE drive holding a GPT like a Windows install's.
-- **The install:** the test picks SystemRescue's serial console entry, so it can type into its shell. There it presses Up and Enter, as you would, and answers `install-retros.sh`'s question.
+- **The install:** the test picks SystemRescue's serial console entry, so it can type into its shell. There it presses Up and Enter, as you would, and answers `install-ogos.sh`'s question.
 - **Afterwards,** it checks that the internal drive starts with the image, byte for byte, and that the GPT's copy at the drive's end is gone.
 
 `--keep` leaves the virtual internal drive and the console's log in `out/test/`.

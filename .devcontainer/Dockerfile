@@ -1,5 +1,5 @@
 #
-# Dev container Dockerfile for RetrOS-32
+# Dev container Dockerfile for OgOs
 # Based on the project's main Dockerfile with improvements for development
 #
 
@@ -30,7 +30,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Set the working directory
-WORKDIR /RetrOS-32
+WORKDIR /ogos
 
 # Set back to default
 ENV DEBIAN_FRONTEND=dialog

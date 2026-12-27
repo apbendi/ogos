@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Boot RetrOS-32 in a headless QEMU and drive it from the command line.
+"""Boot OgOs in a headless QEMU and drive it from the command line.
 
 QEMU runs in the background with no window. Its serial log, a copy of the disk
 image and screenshots go in .qemu/ at the repo root. The script talks to QEMU's
 monitor over TCP to press keys, move the mouse and take screenshots.
 
   start [--res 640|800|1024|native|text] [--gdb] [--rtc TIME] [--image IMG] [--qemu-args ARGS]
-                          boot a copy of RetrOS-32-debug.img (or IMG), pick the
+                          boot a copy of ogos-debug.img (or IMG), pick the
                           resolution (default 1024) and wait for the desktop
   stop                    quit QEMU
   status                  is it running, and where are its files
@@ -29,10 +29,10 @@ monitor over TCP to press keys, move the mouse and take screenshots.
   drag X1 Y1 X2 Y2        press at X1,Y1, move to X2,Y2, release
 
   mon CMD                 run a QEMU monitor command (info registers, xp, ...)
-  clock SECONDS [--trace] compare RetrOS's clock with the host's over about SECONDS
+  clock SECONDS [--trace] compare OgOs's clock with the host's over about SECONDS
 
-Environment: RETROS_QEMU_MONITOR_PORT (default 45454), RETROS_QEMU_GDB_PORT
-(1234), RETROS_QEMU_HTTP_PORT (18080, forwarded to the guest's port 80).
+Environment: OGOS_QEMU_MONITOR_PORT (default 45454), OGOS_QEMU_GDB_PORT
+(1234), OGOS_QEMU_HTTP_PORT (18080, forwarded to the guest's port 80).
 """
 import argparse, os, re, shlex, shutil, signal, socket, subprocess, sys, time
 
@@ -43,11 +43,11 @@ DEBUG_LOG = os.path.join(STATE, "qemu-debug.log")
 PIDFILE = os.path.join(STATE, "qemu.pid")
 MARK = os.path.join(STATE, "mark")
 DISK = os.path.join(STATE, "disk.img")
-IMAGE = os.path.join(REPO, "RetrOS-32-debug.img")
+IMAGE = os.path.join(REPO, "ogos-debug.img")
 
-MONITOR_PORT = int(os.environ.get("RETROS_QEMU_MONITOR_PORT", "45454"))
-GDB_PORT = int(os.environ.get("RETROS_QEMU_GDB_PORT", "1234"))
-HTTP_PORT = int(os.environ.get("RETROS_QEMU_HTTP_PORT", "18080"))
+MONITOR_PORT = int(os.environ.get("OGOS_QEMU_MONITOR_PORT", "45454"))
+GDB_PORT = int(os.environ.get("OGOS_QEMU_GDB_PORT", "1234"))
+HTTP_PORT = int(os.environ.get("OGOS_QEMU_HTTP_PORT", "18080"))
 
 # "native" is the boot menu's entry 4: the screen's own resolution, from its EDID (#217)
 RESOLUTION_KEYS = {"640": "1", "800": "2", "1024": "3", "native": "4", "text": "esc"}
@@ -260,7 +260,7 @@ def start(args):
 
     if args.gdb:
         print(f"Paused before the BIOS, waiting for a debugger on port {GDB_PORT}:\n"
-              f"  lldb bin/symbols -o 'settings set target.source-map /RetrOS-32 {REPO}' -o 'gdb-remote localhost:{GDB_PORT}'\n"
+              f"  lldb bin/symbols -o 'settings set target.source-map /ogos {REPO}' -o 'gdb-remote localhost:{GDB_PORT}'\n"
               f"Set breakpoints, continue, then pick a resolution: qctl.py pick 1024")
         return
     pick(args.res)
@@ -648,7 +648,7 @@ def trace_counts(start, end):
 
 def clock(args):
     """Runs uptime twice, about SECONDS apart, and compares the guest's clock with the host's between the two lines.
-    With --trace, also counts the timer ticks QEMU raised and the ones RetrOS took, from QEMU's trace events."""
+    With --trace, also counts the timer ticks QEMU raised and the ones OgOs took, from QEMU's trace events."""
     if not qemu_pid():
         die("QEMU isn't running (qctl.py start)")
     if args.trace:
@@ -670,7 +670,7 @@ def clock(args):
     if args.trace:
         edges, taken = trace_counts(pos0, pos1)
         print(f"traced: QEMU raised the timer {edges} times ({edges * 1000 / host:.0f}/s); "
-              f"RetrOS took {taken} ({taken / max(edges, 1):.1%})")
+              f"OgOs took {taken} ({taken / max(edges, 1):.1%})")
 
 
 def main():
@@ -681,7 +681,7 @@ def main():
     s.add_argument("--gdb", action="store_true", help="wait for a debugger before the BIOS runs")
     s.add_argument("--rtc", help="start the clock at this time, e.g. 2026-10-20T10:05:00")
     s.add_argument("--mem", type=int, default=32, help="memory in MB, like make qemu's -m 32m")
-    s.add_argument("--image", help="boot a copy of this image instead of RetrOS-32-debug.img, e.g. the C harness's")
+    s.add_argument("--image", help="boot a copy of this image instead of ogos-debug.img, e.g. the C harness's")
     s.add_argument("--disk-bus", default="ide", choices=["ide", "virtio"],
                    help="virtio: the BIOS boots from the disk, but the kernel's IDE driver doesn't see it, as on a machine booted from USB")
     s.add_argument("--qemu-args", help="more QEMU options, e.g. \"-icount shift=auto\" or \"-cpu pentium\"")
@@ -711,7 +711,7 @@ def main():
     s.add_argument("--shift", action="store_true", help="with Shift held")
     s = sub.add_parser("mon"); s.add_argument("command")
     s = sub.add_parser("clock"); s.add_argument("seconds", type=float)
-    s.add_argument("--trace", action="store_true", help="also count the timer ticks QEMU raised and RetrOS took")
+    s.add_argument("--trace", action="store_true", help="also count the timer ticks QEMU raised and OgOs took")
     a = p.parse_args()
 
     if a.op == "start": start(a)
