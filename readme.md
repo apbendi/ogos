@@ -1,203 +1,98 @@
-
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
--->
-
-<!-- PROJECT LOGO -->
-<br />
 <div align="center">
-  <h1 align="center">RetrOS 32bit</h1>
-  
 
-  <p align="center">
-    <img src="https://github.com/joexbayer/RetrOS-32/blob/main/graphics/logo.png?raw=true" width="150">
-  </p>
+<img src="brand/examples/readme-banner.png" width="816" alt="OgOs: The OG Operating System">
 
-  ![Build](https://github.com/joexbayer/RetrOS-32/actions/workflows/pipeline.yml/badge.svg)
-  
-  <p align="center">
-    Fully custom hobby 32bit operating system project focusing on i386 architecture.
-    <br />
-    <a href="https://oshub.org/projects/retros-32"><strong>Project OSHub page »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/joexbayer/RetrOS-32">View Demo</a>
-    ·
-    <a href="https://github.com/joexbayer/RetrOS-32/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/joexbayer/RetrOS-32/issues">Request Feature</a>
-  </p>
+**A 32-bit OS for real and virtual PCs.**
+
+[What it can do](#what-it-can-do) · [Screenshots](#screenshots) · [Run it](#run-it) · [How it works](#how-it-works) · [Develop](#develop)
+
+<img src=".github/images/desktop.png" width="800" alt="The OgOs desktop: the Start menu open, a C program in the Editor, and the program compiled and run in a Terminal, where it prints a rising sun">
+
 </div>
 
+## What is OgOs?
 
+OgOs is an operating system for x86 PCs: an old one brought back to life, or a virtual one on the computer you have now. It has its own bootloader, kernel, window system, desktop and apps, and it can compile C programs without leaving the desktop.
 
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
-</details>
+It's also small enough to get to know. The kernel, drivers, window system and libraries are about 38,000 lines of C and assembly.
 
+OgOs is in alpha, at version 0.0.5.
 
+### Why it exists
 
-<!-- ABOUT THE PROJECT -->
-<p align="center">
-  <img src="https://github.com/joexbayer/RetrOS-32/blob/development/docs/pictures/retros.gif?raw=true">
-</p>
+> **TODO:** Ben to write.
 
-| | | |
-|:-------------------------:|:-------------------------:|:-------------------------:|
-| <img src="https://github.com/joexbayer/RetrOS-32/blob/main/docs/pictures/screenshot1.png?raw=true"> | <img src="https://github.com/joexbayer/RetrOS-32/blob/main/docs/pictures/screenshot2.png?raw=true"> | <img src="https://github.com/joexbayer/RetrOS-32/blob/main/docs/pictures/screenshot3.png?raw=true">
-## About The Project
+### Where it came from
 
-<p align="center">32bit Hobby Operatingsystem with graphics, multitasking and networking!</p>
-<p align="center"><i>Started: 12.05.2022</i></p>
+OgOs is a fork of [RetrOS-32](https://github.com/joexbayer/RetrOS-32) by [Joe Bayer](https://github.com/joexbayer), who started it in 2022 and wrote most of the system it's built on.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## What it can do
 
-<p align="center">
-  <img src="https://github.com/joexbayer/RetrOS-32/blob/main/docs/pictures/textmode.png?raw=true">
-</p>
+- **A full desktop:** windows you can move, resize, minimize and maximize, four workspaces, a Start menu, and copy and paste between apps.
+- **Write C on it, and run it there:** an editor with syntax coloring, find and undo; [TinyCC](https://bellard.org/tcc/), a C compiler; and a standard C library.
+- **A real shell:** command history, Tab completion, scrollback and scripts.
+- **Files other computers can read:** FAT12, FAT16 and FAT32 disks, with long file names.
+- **Many programs at once:** preemptive multitasking, with each program in its own protected memory.
+- **Networking:** TCP, UDP, DNS and DHCP, a socket API, and a small web server.
+- **Apps and games:** Finder, Calc, a system monitor, Breakout, a 3D maze, and Snake in text mode.
+- **A text mode,** for when you don't want a desktop at all.
 
-### Login
-There are 3 default users: system, admin and guest. The password for admin is 'admin', while guest has no password.
-Currently there is no difference between admin and guest.
+## Screenshots
 
-You can create a user with the 'admin' command:
+<table>
+  <tr>
+    <td align="center"><img src=".github/images/apps.png" width="400" alt="Finder, System Information, About, Calc and the Clock"><br>Finder, SysInfo, About, Calc and the Clock</td>
+    <td align="center"><img src=".github/images/games.png" width="400" alt="Wolfstein, a 3D maze, with Breakout and a spinning cube"><br>Wolfstein, Breakout and Cube</td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/images/boot-menu.png" width="400" alt="The boot menu, listing screen resolutions"><br>The boot menu</td>
+    <td align="center"><img src=".github/images/text-mode.png" width="400" alt="The shell in text mode, after the about and ls commands"><br>Text mode</td>
+  </tr>
+</table>
+
+> **TODO:** a photo of OgOs running on the Dell Inspiron 11.
+
+## Run it
+
+There's no download yet, so you build OgOs first. Then pick where to run it:
+
+| | Good for | You need | Network |
+|---|---|---|---|
+| [**QEMU**](#in-qemu) | Trying OgOs, and working on it | QEMU | Yes |
+| [**86Box**](#in-86box) | Seeing it on an emulated 1997 PC, with that PC's own BIOS | 86Box and its ROMs | No |
+| [**A real PC**](#on-a-real-pc) | The real thing | A PC that fits, and a USB drive | With a supported Intel card |
+
+### Build the disk image
+
+The build runs in a container, so all you need is Git and [Docker](https://docs.docker.com/get-docker/).
+
 ```sh
-admin create <username> <password>
+git clone https://github.com/apbendi/ogos.git
+cd ogos
+docker compose up
 ```
 
-### Built With
+It ends with `Finished creating the image.`, and the result is `ogos-debug.img`, a 32 MB disk with OgOs and its apps on it. The first build takes several minutes. Later ones rebuild only what changed.
 
-This project is built with C & Assembly for the kernel, utilities and build system. C++ for userspace applications and Make for compilation.
-Docker used for crossplatform compilation.
+### In QEMU
 
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
-![](https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white)
-![](https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Hardware
-Tested on:
-Lenovo x240,
-Asus Eee PC series,
-Dell Optiplex 780,
-Samsung N150 Plus,
-Samsung NP-NC10,
-IBM Thinkpad a21p
-
-| | |
-|:-------------------------:|:-------------------------:|
-| <img src="https://github.com/joexbayer/RetrOS-32/blob/main/docs/pictures/hardware1.jpg?raw=true" width="250"> | <img src="https://github.com/joexbayer/RetrOS-32/blob/main/docs/pictures/hardware2.jpg?raw=true" width="250">
-
-<!-- GETTING STARTED -->
-## Getting Started
-
-### Prerequisites
-
-Crossplatform: Docker to compile the image file and QEMU for emulation.<br>
-For native compilation you will need:
- * i386-elf-gcc, i386-elf-ld and i386-elf-g++ for MacOS.
- * build-essential and gcc-multilib for Linux / WSL (ubuntu)
- *   Also need: grub2, xorriso and xxd (for using Grub as bootloader)
-
-
-### Installation
-
-_To compile the kernel and its needed programs you simply need to run *make img* and *make qemu* to open QEMU_
-
-#### Linux
-1. Clone the repo
-   ```sh
-   git clone https://github.com/joexbayer/RetrOS-32.git
-   ```
-2. Check that all dependencies are installed (Only for debian based distros)
-   ```sh
-   ./debian.sh
-   ```
-
-3. Compile and create image
-   ```sh
-   make compile
-   make img
-   ```
-   
-4. Launch QEMU
+1. Install [QEMU](https://www.qemu.org/download/). On a Mac, that's `brew install qemu`.
+2. Start OgOs:
    ```sh
    make qemu
    ```
+3. At the boot menu, press a number to pick a resolution. **3**, 1024×768, is a good one.
 
-5. Use GRUB (Optional)
-   ```sh
-   make grub
-   ```
+- **The mouse:** if QEMU captures it, Ctrl+Alt+G lets it go. On a Mac, that's Control+Option+G.
+- **A small window on a Retina Mac:** `brew install apbendi/tap/qemu-hidpi` installs a build of QEMU that fixes it, and `make qemu` uses it from then on.
+- **Port 8080 is taken:** `HOSTFWD_PORT=8081 make qemu` uses another. It's the port that reaches OgOs's web server.
+- **Your files:** QEMU runs `ogos-debug.img` itself, so what you save in OgOs is still there next time. The next build replaces it with a fresh one.
 
-#### MacOS
+### In 86Box
 
-Currently MacOS cannot natively compile the build tools as they depend on 32bit x86 code.
-Docker is the simplest way if you still wish to compile the operating system.
+[86Box](https://86box.net/) emulates real PC hardware with its original BIOSes. OgOs runs on its ASUS KN97, a Pentium II board from 1997.
 
-1. Clone the repository
-   ```sh
-   git clone https://github.com/joexbayer/RetrOS-32.git
-   ```
-
-2. Build using Docker
-   ```sh
-   docker-compose up --build
-   ```
- 
-#### Windows
-Use Docker (see MacOS section) or WSL (see Linux section).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-<!-- USAGE EXAMPLES -->
-## Usage
-
-To run RetrOS-32:
-  * http://copy.sh/v86/ : Upload .img file as Hard disk image.
-  * QEMU: `make qemu` or `qemu-system-i386 <image name>` 
-  * 86Box: emulates a late-90s PC, see below
-  * Real hardware: Burn .iso file to USB or CD (Use a GRUB iso)
-
-### 86Box
-
-[86Box](https://86box.net/) emulates real PC hardware with its original BIOSes, so it shows what QEMU's simpler BIOS can hide. RetrOS-32 boots on an emulated ASUS KN97, a Pentium II board from 1997.
-
-1. Install 86Box and the ROM set for its version. On macOS:
+1. **Install 86Box and the ROM set for its version.** On a Mac:
    ```sh
    brew install --cask 86box
    curl -L -o /tmp/86box-roms.zip https://github.com/86Box/roms/archive/refs/tags/v6.0.zip
@@ -205,210 +100,247 @@ To run RetrOS-32:
    mv /tmp/roms-6.0 ~/Library/Application\ Support/net.86box.86Box/roms
    ```
    Elsewhere, see [86Box's documentation](https://86box.readthedocs.io/).
-2. Open 86Box once. Its manager shows the folder it keeps virtual machines in, its system directory: on macOS, `~/Library/Application Support/86Box/Virtual Machines/`.
-3. In that folder, make a folder called `RetrOS-32` with this `86box.cfg`, with `hdd_01_fn` set to the image's full path:
-   ```ini
-   [Machine]
-   machine = kn97
-   cpu_family = pentium2_klamath
-   cpu_speed = 266666666
-   cpu_multi = 4
-   cpu_use_dynarec = 1
-   fpu_type = internal
-   mem_size = 32768
-   time_sync = local
+2. **Open 86Box once.** It shows the folder it keeps virtual machines in. On a Mac, that's `~/Library/Application Support/86Box/Virtual Machines/`.
+3. **Make a folder there called `OgOs`,** and save the settings below in it as `86box.cfg`, with `hdd_01_fn` set to your image's full path.
+4. **Restart 86Box, start OgOs,** and pick a resolution at the boot menu.
 
-   [Video]
-   gfxcard = millennium_ii
+<details>
+<summary><b>86box.cfg</b></summary>
 
-   [Input devices]
-   keyboard_type = keyboard_ps2
-   mouse_type = ps2
+```ini
+[Machine]
+machine = kn97
+cpu_family = pentium2_klamath
+cpu_speed = 266666666
+cpu_multi = 4
+cpu_use_dynarec = 1
+fpu_type = internal
+mem_size = 32768
+time_sync = local
 
-   [Hard disks]
-   hdd_01_fn = /full/path/to/RetrOS-32/ogos-debug.img
-   hdd_01_ide_channel = 0:0
-   hdd_01_parameters = 63, 16, 66, 0, ide
-   hdd_01_speed = ramdisk
+[Video]
+gfxcard = millennium_ii
 
-   [Ports (COM & LPT)]
-   serial1_device = stdio
+[Input devices]
+keyboard_type = keyboard_ps2
+mouse_type = ps2
 
-   [Virtual Console (COM) #1]
-   mode = 3
-   command = exec 2>/dev/null <"$PTY" >serial.log; stty raw -echo; exec cat
-   command_terminal = 0
+[Hard disks]
+hdd_01_fn = /full/path/to/ogos/ogos-debug.img
+hdd_01_ide_channel = 0:0
+hdd_01_parameters = 63, 16, 66, 0, ide
+hdd_01_speed = ramdisk
+
+[Ports (COM & LPT)]
+serial1_device = stdio
+
+[Virtual Console (COM) #1]
+mode = 3
+command = exec 2>/dev/null <"$PTY" >serial.log; stty raw -echo; exec cat
+command_terminal = 0
+```
+
+The last two sections save OgOs's log to `serial.log` in the same folder. They've been tried only on a Mac. On Windows, leave them out.
+
+</details>
+
+Don't rebuild OgOs, or start it in QEMU, while 86Box is running it: they share the image.
+
+### On a real PC
+
+OgOs is tested on a **Dell Inspiron 11 3147**, a small laptop from 2015. Its drivers cover only some hardware, so check yours first:
+
+| Part | What OgOs needs |
+|---|---|
+| Processor | A Pentium Pro, Pentium II or later |
+| Memory | 16 MB. It doesn't use any more than that yet |
+| Startup | A BIOS, or UEFI firmware with a legacy boot option |
+| Disk | An IDE drive on an Intel PIIX3 controller, or a SATA drive on Intel Bay Trail, set to IDE or ATA mode |
+| Screen | A graphics card with 256-color VESA modes. Text mode works without them |
+| Keyboard and mouse | PS/2, as most laptops' built-in ones are. There's no USB support |
+| Network, if you want it | An Intel PRO/1000 MT (82540EM), wired |
+
+**To look around without installing,** write `ogos-debug.img` to a USB drive with `dd` or a tool like [balenaEtcher](https://etcher.balena.io/), and boot from it in legacy mode. This erases the USB drive. OgOs will start, but it can't read USB drives, so its files and most of its apps won't be there.
+
+**To install it,** you make a USB drive that copies OgOs onto the PC's internal drive.
+
+> [!WARNING]
+> Installing erases everything on the PC's internal drive.
+
+1. **Build the installer,** after building OgOs. It downloads about 1.4 GB the first time.
+   ```sh
+   docker compose run --rm install-drive
    ```
-4. Restart 86Box, start RetrOS-32, and pick a resolution at the boot menu.
+2. **Write it to a USB drive** of at least 4 GB. The image is `tools/install-drive/out/install-drive.img`.
+3. **Set up the PC:** in its BIOS settings, turn on legacy boot, and set the disk controller to IDE or ATA mode.
+4. **Boot from the USB drive,** pick the first entry, and at the prompt, press Up and then Enter. The installer shows what's on the internal drive and asks you to confirm before it erases anything.
+5. **Type `poweroff`,** take out the USB drive, and turn the PC back on.
 
-Notes:
-  * **Rebuilding:** the VM boots the image the build makes, so a rebuild needs only a restart. Don't rebuild while it runs, or run it alongside `make qemu`: they share the file.
-  * **The image's size:** 86Box lengthens the image to fit the disk's 66 cylinders, a little over 32 MB. That's harmless: each build makes it afresh.
-  * **The serial log** goes to `serial.log` in the VM's folder as it's written, through a pseudoterminal, so it survives 86Box crashing. That's been tried on macOS; Windows has no pseudoterminals.
-  * **No network:** 86Box has no Intel e1000, the only network card RetrOS-32 has a driver for.
+The [install drive guide](tools/install-drive/README.md) has the full steps, including the exact settings for the Dell and how to install a newer build.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+### First steps
 
-## Project Structure (TBD)
-    NETOS - Project
-    ├── Dockerfile 
-    ├── LICENSE.txt
-    ├── Makefile
-    ├── apps (userspace applications)
-    │   ├── Makefile
-    │   ├── <app>
-    │   ├── libcore.a
-    │   ├── libgraphic.a
-    │   ├── libnet.a
-    │   ├── readme.md
-    │   └── utils
-    │       └── *.cpp
-    ├── bin 
-    │   └── *.o
-    ├── boot (custom bootloader)
-    │   ├── bootloader.s
-    │   └── multiboot.ld
-    ├── docker-compose.yml
-    ├── docs (documentation)
-    │   ├── *.md
-    ├── drivers (kernel drivers)
-    │   └── *.c
-    ├── fs (filesystem)
-    │   ├── Makefile
-    │   ├── bin
-    │   └── *.c
-    ├── graphics
-    │   └── *.c
-    ├── include
-    │   ├── arch
-    │   │   └── *.h
-    │   ├── fs
-    │   │   └── *.h
-    │   ├── gfx
-    │   │   └── *.h
-    │   ├── lib
-    │   │   └── *.h
-    │   ├── net
-    │   │   └── *.h
-    │   └── *.h
-    ├── kernel (main kernel source files)
-    │   ├── arch
-    │   │   └── *.c
-    │   ├── kthreads
-    │   │   └── *.c
-    │   └── *.c
-    ├── legacy (old code)
-    ├── lib (libraries)
-    │   └── *.c
-    ├── net (networking code)
-    │   └── *.c
-    ├── readme.md
-    ├── rootfs (root filesystem for the OS)
-    ├── tests (testing code)
-    │   ├── Makefile
-    │   ├── bin
-    │   ├── *_test.c
-    │   └── readme.md
-    └── tools (build tools)
-        ├── scripts
-        └── bin
-            └── *.c
+There's no login: OgOs starts at the desktop, with a Terminal open. The **OgOs** button at the bottom left opens the Start menu.
 
-<!-- ROADMAP -->
-## Roadmap
+Your first C program is already on the disk. In the Terminal, compile it and run it:
 
-- [x] Custom Bootloader & GRUB compatible
-- [x] Stage 2 bootloader 
-- [x] Mountable image
-- [x] Users 
-- [x] Multi-threaded pre-emptive scheduling
-- [x] GDT & TSS kernel / userspace separation
-- [x] Interrupt handling
-- [x] PS/2 Keyboard & Mouse, PIT, VESA (640x480x8), RTC, Serial drivers, E1000
-- [x] PCI.
-- [x] 8Bit RGB to 8Bit VGA
-- [x] Filesystem
-- [x] Textmode VGA only
-- [x] Networkstack
-  - [x] Ethernet, IP, ARP, UDP
-  - [x] Socket API
-  - [x] Interfaces
-    - [x] Loopback
-  - [x] DHCP
-  - [x] DNS
-  - [x] TCP
-  - [x] Netcat style commands
-  - [ ] Webserver
-  - [ ] FTP
-  - [ ] IRC
-  - [ ] SSH
-  - [ ] Telnet
-  - [ ] HTTP
-  - [ ] HTML
-- [x] ATA IDE Driver
-  - [x] Ext2 (like) Filesystem
-  - [x] FAT16, support for up to 32mb files.
-  - [x] read / write
-  - [ ] Atapi
-- [x] Memory
-  - [x] 32bit Virtual Memory
-  - [x] kalloc / kfree (kernel)
-  - [x] malloc / free (userspace) 
-- [x] Graphics
-  - [x] Window Manager
-  - [x] GFXLib
-  - [x] Double framebuffer rendering
-  - [x] Mouse events
-  - [x] Dynamic resize
-  - [x] Fullscreen
-  - [x] Widgets Library
-  - [ ] Custom HTML to Widgets
-- [x] Terminal, Window Server, Process Informtaion, Finder.
-- [x] Library (printf, memcpy, etc)
-- [x] IPC
-- [x] System calls
-- [x] C compiler: TinyCC, running on RetrOS, with a standard C library built from musl
-- [x] Custom VM to run bytecode.
-- [x] Editor with Syntax Highlighting
-- [x] Calculator
-- [x] 3D Game
-- [x] Snake game (Textmode only)
-- [x] Userspace threads (shared virtual memory)
-- [x] Remote virtual terminal over TCP
-- [x] LZ compression library
-- [x] Tools
-  - [x] Build
-  - [x] Sync / Migration Took
-  - [x] mkfs
-  - [x] Testing
-  - [ ] Create & Encode icons
+```
+exec /bin/tcc.o hello.c -o hello
+exec hello
+```
 
-See the [open issues](https://github.com/joexbayer/RetrOS-32/issues) for a full list of proposed features (and known issues).
+- **Change it:** `exec -d /bin/edit.o hello.c` opens it in the Editor. `-d` leaves the Terminal free while it's open.
+- **See what else there is:** `help` lists the shell's commands.
+- **Serve a web page,** in QEMU: `exec -d /bin/webserv.o`, then open `http://localhost:8080/home` in your own browser.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## How it works
 
-<!-- LICENSE -->
-## License
+```mermaid
+flowchart TB
+    subgraph user["Programs, each in its own memory"]
+        apps["OgOs apps<br>libcore, libgraphic"]
+        cprog["C programs<br>standard C library"]
+    end
+    subgraph kernel["Kernel"]
+        sys["System calls"]
+        gfx["Window server"]
+        core["Scheduler and memory"]
+        fs["Files<br>FatFs"]
+        net["Network stack"]
+        drv["Drivers"]
+    end
+    hw["PC hardware, real or virtual"]
+    apps --> sys
+    cprog --> sys
+    sys --> gfx & core & fs & net
+    gfx & core & fs & net --> drv
+    drv --> hw
+```
 
-Distributed under the MIT License. See `LICENSE.txt` for more information.
+### From power-on to desktop
 
-### Third-party code
+1. **The BIOS** loads the bootloader from the start of the disk.
+2. **The bootloader** loads the kernel, asks which resolution you want, and switches the processor to 32-bit mode.
+3. **The kernel** sets up interrupts, memory, drivers and the disk, then starts its own threads: the window server, networking and a few helpers.
+4. **The window server** starts `login`, which runs `/sysutil/startup.sh`.
+5. **The startup script** opens the Clock, the taskbar and a Terminal.
 
-These directories come from other projects and keep their own licenses:
+### The main parts
 
-| Directory | Project | License |
+- **The kernel** runs programs in ring 3, each with its own page tables, and a timer interrupts 250 times a second so that no program can hog the processor. Many parts of the system you can see, like the Terminal, the taskbar and SysInfo, are threads in the kernel itself.
+- **Graphics** are 256 colors, drawn in software. Each window has its own buffer. The window server combines them and redraws only the parts of the screen that changed.
+- **Files** go through one layer, `fs/fs.c`, to [FatFs](https://elm-chan.org/fsw/ff/), which reads and writes the FAT disk.
+- **Networking** is OgOs's own stack, from Ethernet frames up to TCP sockets.
+- **Programs** come in two kinds. OgOs apps use its own libraries and can open windows. C programs use a standard C library, built from [musl](https://musl.libc.org/), and run in the Terminal.
+
+### Where things are
+
+| Folder | What's in it |
+|---|---|
+| `boot/` | The bootloader |
+| `kernel/` | The scheduler, memory, system calls and terminal. `kernel/kthreads/` has the shell, taskbar and other built-in windows |
+| `graphics/` | The window server, windows and drawing |
+| `drivers/` | Screen, keyboard, mouse, disk, network card, clock |
+| `fs/`, `net/` | The file system and the network stack |
+| `lib/`, `include/` | Libraries that apps link with, and headers for everything |
+| `libc/` | The standard C library |
+| `apps/` | The apps, including TinyCC |
+| `rootfs/` | The files that go on the disk |
+| `images/` | The few images built into the kernel |
+| `tools/` | The disk image builder, the image converter and the install drive |
+| `tests/` | The test suites |
+| `brand/` | The [OgOs brand kit](brand/README.md): logo, colors, icons and how to use them |
+| `legacy/`, `versions/` | Old code and releases from RetrOS-32 |
+
+## Develop
+
+### Edit, build, run
+
+1. Change something.
+2. Build it: `docker compose up`
+3. Run it: `make qemu`
+
+- **The log:** `make qemu` prints OgOs's log in your terminal: what the kernel is doing, and everything written to a Terminal window. `dbgprintf` in kernel code writes to it.
+- **A clean build** is needed only after you change compiler flags: `docker compose run --rm builder clean`, then `docker compose up`.
+- **Build in the container, not on your Mac.** `make img` on the Mac leaves Mac programs in `bin/`, which the container then can't run. If that happens, `rm bin/build bin/bmptool` and build again.
+
+### Write an app
+
+An app is a C++ or C program that opens a window. Here's a whole one, `apps/hello/hello.cpp`:
+
+```cpp
+#include <utils/Graphics.hpp>
+#include <lib/syscall.h>
+#include <colors.h>
+
+class Hello : public Window {
+public:
+    Hello() : Window(200, 60, "Hello", 0)
+    {
+        drawRect(0, 0, 200, 60, COLOR_PAPER);
+        drawText(36, 26, "Hello from OgOs!", COLOR_INK);
+    }
+};
+
+int main()
+{
+    Hello window;
+    struct gfx_event e;
+
+    while (1) {
+        gfx_get_event(&e, GFX_EVENT_BLOCKING);
+        if (e.event == GFX_EVENT_EXIT) return 0;
+    }
+}
+```
+
+1. Give it a `Makefile`:
+   ```make
+   APP_NAME := hello
+   APP_OUTPUT := hello.o
+   APP_LIBS := -lcore -lgraphic
+
+   include ../app.mk
+   ```
+2. Add `hello` to `APPS` in `apps/Makefile`.
+3. Build, and start it from the Terminal: `exec -d /bin/hello.o`
+
+`apps/cube`, `apps/calc` and `apps/breakout` are good ones to read next.
+
+### Write a C program
+
+A program that doesn't need a window can be plain, standard C. Write it in the Editor and compile it on OgOs, as in [First steps](#first-steps), or put the source in `rootfs/` so the next build copies it onto the disk. Signals, exit codes and thread safety aren't there yet. [`libc/README.md`](libc/README.md) has the details.
+
+### Test
+
+| What it tests | Command | Runs in |
 |---|---|---|
-| `fs/fatfs` | [FatFs](https://elm-chan.org/fsw/ff/), the FAT file system code | FatFs license, BSD-style (`fs/fatfs/LICENSE.txt`) |
-| `apps/tcc/tinycc` | [TinyCC](https://bellard.org/tcc/) (TCC), the C compiler, installed as `/bin/tcc.o` | GNU LGPL version 2.1 (`apps/tcc/tinycc/COPYING`); its runtime library is GPL with a linking exception |
-| `libc/musl` | [musl](https://musl.libc.org/), the base of the standard C library for RetrOS programs | MIT (`libc/musl/COPYRIGHT`) |
+| The C library, TinyCC and the kernel under them, compared with Linux | `tests/c/run.py --native` | Docker and QEMU |
+| The file system, compared with other FAT tools | `docker compose run --rm --entrypoint tests/fs/run.sh builder` | Docker |
+| The Editor | `tests/editor/run.sh tests` | Your computer |
+| The image reader | `tests/images/run.sh` | Your computer |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+**When it crashes,** the screen and the log show the error and a backtrace. `bin/symbols` has the kernel's debug info, so lldb can turn an address from it into a line of code:
 
-<!-- CONTACT -->
-## Contact
+```sh
+lldb --batch -o "target create --arch i386 bin/symbols" -o "image lookup -a 0x1b036"
+```
 
-Joe Bayer
+### Contribute
 
-Project Link: [https://github.com/joexbayer/RetrOS-32](https://github.com/joexbayer/RetrOS-32)
+- **Bugs and ideas** go in the [issues](https://github.com/apbendi/ogos/issues).
+- **Changes** branch from `development`, and pull requests go back to it. Keep each commit to one change, and say in its message what the problem was and why the change fixes it.
+- **[`AGENTS.md`](AGENTS.md)** has the deep detail on how each part works and what's easy to get wrong. It's written for AI coding agents, and it's just as useful to people.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## Credits and license
+
+OgOs is built on [RetrOS-32](https://github.com/joexbayer/RetrOS-32), by Joe Bayer. It's released under the [MIT License](LICENSE.txt).
+
+These parts come from other projects and keep their own licenses:
+
+| Folder | Project | License |
+|---|---|---|
+| `fs/fatfs` | [FatFs](https://elm-chan.org/fsw/ff/), the FAT file system code | FatFs license, BSD-style ([`LICENSE.txt`](fs/fatfs/LICENSE.txt)) |
+| `apps/tcc/tinycc` | [TinyCC](https://bellard.org/tcc/), the C compiler | LGPL 2.1 ([`COPYING`](apps/tcc/tinycc/COPYING)); its runtime library is GPL with a linking exception |
+| `libc/musl` | [musl](https://musl.libc.org/), the base of the C library | MIT ([`COPYRIGHT`](libc/musl/COPYRIGHT)) |
+| `brand/fonts/jost` | [Jost](https://github.com/indestructible-type/Jost), a typeface in the brand kit | SIL Open Font License 1.1 ([`OFL.txt`](brand/fonts/jost/OFL.txt)) |

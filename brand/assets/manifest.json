@@ -650,11 +650,11 @@
       "id": "example-readme-banner",
       "section": "examples",
       "title": "README banner",
-      "use": "The top of the repository README: wide and short, so the widescreen lockup carries the name.",
+      "use": "The top of the repository README: the widescreen lockup carries the name, with the tagline under it. Show it at half size, 816 pixels wide, so its pixels stay whole.",
       "svg": "examples/readme-banner.svg",
       "size": [
-        1280,
-        320
+        1632,
+        576
       ],
       "png": [
         "examples/readme-banner.png"
